@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Cấu hình môi trường local (chỉ .env.example được commit)
+.env

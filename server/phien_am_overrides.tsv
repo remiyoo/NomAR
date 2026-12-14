@@ -1,0 +1,3 @@
+# Bổ sung thủ công cho chữ không có trong Unihan kVietnamese; được ưu tiên hơn bảng Unihan.
+# Định dạng: chữ<TAB>âm. Nguồn: trao đổi nhóm (plan.md mục 1.1: "đã bổ sung chữ 北"); chưa có người kiểm chuyên môn.
+北	bắc

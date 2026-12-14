@@ -3,3 +3,7 @@ __pycache__/
 .venv/
 .DS_Store
 .vscode
+# Server: bảng Unihan sinh ra từ server/build_unihan.py
+server/data/
+.venv*/
+.pytest_cache/
