@@ -21,7 +21,7 @@ Trạng thái dự án: **hoàn thiện, đóng băng tính năng** (theo quyế
 | T2 — launcher Colab/Kaggle GPU | P0 | DONE; chạy trên Kaggle | `server/colab_launcher.ipynb`, `docs/R1_VERIFICATION.md` |
 | T3 — web camera AR và upload | P0 | DONE | `web/`; `docs/R2_CAMERA_CHECKLIST.md` (28/28) |
 | T4 — bộ đánh giá OCR | P0 | DONE (nhãn UNVERIFIED) | `results/eval_gpu/`, `eval/` |
-| T5 — video/tracking | P1 | Theo dõi Live AR thực hiện; clip video thật **NOT_RUN / DEFERRED** | `results/tracking/` (SYNTHETIC); `docs/R3_LIVE_AR_CHECKLIST.md` (14/14) |
+| T5 — video/tracking | P1 | Theo dõi Live AR thực hiện; clip video thật **NOT_RUN / DEFERRED** | `results/tracking/` (SYNTHETIC); `docs/R3_LIVE_AR_CHECKLIST.md` (13/13 áp dụng; gương N/A) |
 | T6 — benchmark GPU | P0 | DONE (20 lượt/cỡ) | `results/bench_gpu/` |
 | T7 — SUMMARY | P0 | DONE | `results/SUMMARY.md` |
 | T8 — tài liệu, dọn repo | P0 | DONE | README, `docs/*` |
@@ -32,7 +32,7 @@ Trạng thái dự án: **hoàn thiện, đóng băng tính năng** (theo quyế
 ## Xác nhận của người phụ trách (human attestation — không do agent chạy)
 - **R1 (GPU):** artifact trong repo đã kiểm (`results/evidence/…`) + live `/health`, `/info`, `/ocr` (PASS).
 - **R2 (snapshot camera, 28/28):** HUMAN_VERIFIED_PASS. Môi trường R2 không ghi.
-- **R3 (Live AR, 14/14):** HUMAN_VERIFIED_PASS. Môi trường: ThinkPad L14 Gen 6 · Windows 11 26H2 · Edge 159.0.4402.55 · camera tích hợp 1920×1080 · localhost · GPU Kaggle Tesla T4. Mục 12 (gương) cần xác nhận phạm vi (Live dùng camera sau).
+- **R3 (Live AR, 13/13 áp dụng):** HUMAN_VERIFIED_PASS; mục gương N/A ngoài phạm vi. Môi trường: ThinkPad L14 Gen 6 · Windows 11 26H2 · Edge 159.0.4402.55 · camera tích hợp 1920×1080 · localhost · GPU Kaggle Tesla T4. Mục 12 (gương) cần xác nhận phạm vi (Live dùng camera sau).
 
 ## Kiểm tra hoàn thiện (14/12/2026)
 - Python: 85 passed (`pytest -q`).
@@ -48,8 +48,8 @@ Trạng thái dự án: **hoàn thiện, đóng băng tính năng** (theo quyế
 - `main` không thay đổi; không merge.
 
 ## Hạng mục chờ người phụ trách (không thuộc agent)
-1. Quyết định push commit hoàn thiện lên `origin/demo` (chưa được ủy quyền).
-2. Xác nhận phạm vi mục 12 (gương) trong R3.
+1. Push commit hoàn thiện lên `origin/demo`: **đã được ủy quyền** và thực hiện ở bước bàn giao (không force, không merge `main`).
+2. (Đã đóng) Mục 12 gương trong R3 được đánh dấu N/A.
 3. Tùy chọn: ghi môi trường R2 và bổ sung ảnh chụp live nếu có (không bắt buộc cho gate).
 4. Quyết định về clip video thật (plan T5 yêu cầu ≥3) — hoãn theo phạm vi hiện tại.
 5. Ngày 17/12 trước 18:00: đóng băng; thời điểm này chỉ sửa lỗi nghiêm trọng nếu có.

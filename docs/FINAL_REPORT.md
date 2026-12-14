@@ -115,9 +115,9 @@ Ba đại lượng tách riêng: `inference_ms` (chỉ suy luận), `server_ms` 
 | Đợt | Nội dung | Kết quả | Môi trường |
 |---|---|---|---|
 | R2 | Kiểm camera snapshot và tải ảnh: kết nối GPU 4/4, OCR ảnh tĩnh 6/6, camera vật lý và snapshot AR 9/9, tính năng bổ sung 6/6, xử lý lỗi 3/3 | 28/28 PASS | Không ghi |
-| R3 | Live AR: chế độ 1, preview liên tục 2, OCR ban đầu và căn polygon 3, tịnh tiến 4, xoay 5, tỷ lệ 6, neo chữ và phiên âm 7, phát hiện mất 8, tái bắt 9, ổn định 10, viewport dọc 11, gương 12, hồi quy snapshot 13, dừng camera 14 | 14/14 PASS | ThinkPad L14 Gen 6 · Windows 11 26H2 · Edge 159.0.4402.55 · camera tích hợp 1920×1080 · localhost · GPU Tesla T4 (Kaggle) |
+| R3 | Live AR: chế độ 1, preview liên tục 2, OCR ban đầu và căn polygon 3, tịnh tiến 4, xoay 5, tỷ lệ 6, neo chữ và phiên âm 7, phát hiện mất 8, tái bắt 9, ổn định 10, viewport dọc 11, gương 12, hồi quy snapshot 13, dừng camera 14 | 13/13 PASS áp dụng (mục 12 gương: N/A) | ThinkPad L14 Gen 6 · Windows 11 26H2 · Edge 159.0.4402.55 · camera tích hợp 1920×1080 · localhost · GPU Tesla T4 (Kaggle) |
 
-Ghi chú: mục gương (R3 #12) cần người review xác nhận phạm vi, vì Live AR dùng camera sau. Số đo tay 811/777/1100/900/800 ms là sơ bộ, không phải benchmark.
+Ghi chú: mục gương (R3 #12) được đánh dấu **N/A — ngoài phạm vi đóng băng** theo quyết định người phụ trách; Live AR dùng camera sau. Số đo tay 811/777/1100/900/800 ms là sơ bộ, không phải benchmark.
 
 **Artifact thực sự lưu trong repo** (khác với xác nhận của người): `docs/img/camera_gpu_landscape.png` và `camera_gpu_portrait.png` (snapshot GPU); ảnh `fake_*.png` là MOCK; `results/evidence/…` (R1); các file kết quả trong `results/`. **Không có** video hay ảnh chụp Live AR trong repo.
 

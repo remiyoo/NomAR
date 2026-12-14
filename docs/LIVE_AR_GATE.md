@@ -23,7 +23,7 @@ Nhãn bằng chứng: [HVA] Human Reviewer attestation · [AUTO] test tự độ
 | F9 | Tái bắt mục tiêu | PASS | [HVA] R3 #9 · [SYN] hiển thị kết quả mới sau 7 khung |
 | F10 | Ổn định theo thời gian | PASS | [HVA] R3 #10 |
 | F11 | Viewport dọc | PASS | [HVA] R3 #11 |
-| F12 | Gương camera | PASS (cần xác nhận phạm vi) | [HVA] R3 #12. Mã Live AR dùng camera sau, không lật hình; người review cần xác nhận mục này áp dụng cho snapshot camera trước |
+| F12 | Gương camera | **N/A — ngoài phạm vi đóng băng** | [HVA] R3 #12 được đánh dấu N/A theo quyết định người phụ trách. Live AR dùng camera sau; không có đường lật gương trong phạm vi |
 | F13 | Hồi quy snapshot | PASS | [HVA] R3 #13 · [ART] tag `snapshot-baseline-v1` |
 | F14 | Dừng camera | PASS | [HVA] R3 #14 · mã: `stopAll()` dừng RAF, track, abort OCR, `MediaStreamTrack.stop()` |
 | F15 | OCR không gửi chồng yêu cầu | PASS | [AUTO] "tối đa một yêu cầu OCR đang bay" |

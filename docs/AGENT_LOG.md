@@ -254,3 +254,13 @@ Mục tiêu: đóng phát triển tính năng; đồng bộ trạng thái; rà s
 
 ### Chưa làm (có chủ đích, theo phạm vi đóng băng)
 - Clip video thật ≥3 (T5), accuracy video thật, jitter camera thật, các hạng mục hoãn liệt kê trong `docs/LIMITATIONS.md`.
+
+---
+
+## Bàn giao cuối (14/12/2026)
+
+- Người phụ trách chấp nhận bản hoàn thiện đóng băng.
+- **R3 mục 12 (gương camera): N/A — ngoài phạm vi đóng băng.** Live AR dùng camera sau, không có đường lật gương. Các mục áp dụng: **13/13 PASS** (mục 1–11, 13, 14). Cập nhật đồng bộ tại `docs/R3_LIVE_AR_CHECKLIST.md`, `docs/LIVE_AR_GATE.md`, `docs/FINAL_REPORT.md`, `docs/LIMITATIONS.md`, `docs/QA.md`, `docs/slides_outline.md`, `docs/TASK_STATUS.md`, `results/SUMMARY.md`.
+- Chỉ cập nhật tài liệu; không thay đổi mã, dữ liệu, kết quả đo hay bằng chứng.
+- Được ủy quyền push `demo` lên `origin/demo`: không force-push, không merge `main`, không push nhánh khác, không sửa dữ liệu được bảo vệ. Giữ tag `snapshot-baseline-v1`.
+- Dừng phát triển tính năng sau bàn giao.

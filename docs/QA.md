@@ -4,7 +4,7 @@
 
 **OCR có chạy trên GPU không?** Có. Đã xác minh trên Tesla T4 (Kaggle): `actual_device: gpu:0`, `mock: false`, PaddlePaddle 3.3.1, PaddleOCR 3.8.0 (`docs/R1_VERIFICATION.md`). Xác minh dựa trên bộ nhớ GPU và PID tiến trình, không dùng profiler.
 
-**Chụp ảnh và Live AR đã chạy trên thiết bị thật chưa?** Có, theo xác nhận của Human Reviewer: snapshot 28/28 (R2), Live AR 14/14 (R3, ThinkPad L14 Gen 6, Windows 11 26H2, Edge 159, camera tích hợp 1920×1080). Agent không tự chạy trình duyệt hay camera. Ảnh snapshot trên GPU có trong `docs/img/`.
+**Chụp ảnh và Live AR đã chạy trên thiết bị thật chưa?** Có, theo xác nhận của Human Reviewer: snapshot 28/28 (R2), Live AR 13/13 áp dụng (R3, mục gương N/A, ThinkPad L14 Gen 6, Windows 11 26H2, Edge 159, camera tích hợp 1920×1080). Agent không tự chạy trình duyệt hay camera. Ảnh snapshot trên GPU có trong `docs/img/`.
 
 **CER là bao nhiêu?** Bộ 90 ảnh test-set (15 gốc + 75 biến thể): raw CER **33,07%**; chuẩn hóa `nfkc_ws_han_s2t` **30,28%**. Bộ 13 ảnh hoành phi chụp thực tế: raw **58,82%**. Mọi nhãn đều UNVERIFIED, nên chỉ mang tính tham khảo.
 

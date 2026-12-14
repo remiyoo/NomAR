@@ -2,7 +2,7 @@
 
 ## 1. Đã xác minh (có bằng chứng)
 - Suy luận PaddleOCR PP-OCRv5 trên Tesla T4 (Kaggle), `actual_device: gpu:0`, không MOCK — artifact `results/evidence/r1_kaggle_tesla_t4_20261214/`, `docs/R1_VERIFICATION.md`.
-- Chế độ snapshot và Live AR trên thiết bị thật — **xác nhận của Human Reviewer**, không do agent thực hiện: snapshot 28/28 (`docs/R2_CAMERA_CHECKLIST.md`); Live AR 14/14 (`docs/R3_LIVE_AR_CHECKLIST.md`).
+- Chế độ snapshot và Live AR trên thiết bị thật — **xác nhận của Human Reviewer**, không do agent thực hiện: snapshot 28/28 (`docs/R2_CAMERA_CHECKLIST.md`); Live AR 13/13 áp dụng (`docs/R3_LIVE_AR_CHECKLIST.md`; mục gương N/A).
 - Ảnh snapshot trên GPU (`docs/img/camera_gpu_*.png`) — artifact thị giác.
 - Đánh giá OCR, benchmark GPU và đánh giá theo dõi tổng hợp — artifact trong `results/`.
 
@@ -57,7 +57,7 @@
 - Khi camera hướng vào cảnh không có điểm đặc trưng, hệ thống không gửi OCR cho đến khi có điểm đặc trưng. Đây là hành vi có chủ đích, không phải lỗi.
 - Hợp nhất văn bản bỏ phiếu theo IoU; không phải mô hình thời gian đầy đủ. Lỗi OCR có hệ thống (sai đều một chữ) không được sửa bằng bỏ phiếu.
 - Số 8,7 ms là đo trên Node.js, không phải FPS trình duyệt.
-- Live AR dùng camera sau và không có đường lật gương trong mã. Mục gương trong R3 cần người review xác nhận phạm vi.
+- Live AR dùng camera sau và không có đường lật gương; mục gương (R3 #12) là N/A ngoài phạm vi đóng băng.
 
 ## 9. Backend và vận hành
 - Khóa suy luận trong một process; một worker. Chưa kiểm tải đồng thời có kiểm soát trên GPU.

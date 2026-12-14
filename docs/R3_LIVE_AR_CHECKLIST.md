@@ -36,7 +36,7 @@ Thời gian ước tính: 20–30 phút. Cần: một thiết bị có camera sa
 
 ---
 
-## Kết quả R3 — Human Reviewer (HUMAN_VERIFIED_PASS, 14/14)
+## Kết quả R3 — Human Reviewer (HUMAN_VERIFIED_PASS, 13/13 áp dụng; mục 12 N/A)
 
 **Loại bằng chứng: xác nhận của Human Reviewer (human attestation).** Agent **không** thực hiện kiểm thử trình duyệt hoặc camera vật lý cho các mục này. Không có ảnh/video được lưu trong repo cho R3.
 
@@ -55,10 +55,10 @@ Môi trường được báo cáo: ThinkPad L14 Gen 6 · Windows 11 26H2 · Micr
 | 9 | Tái bắt mục tiêu | PASS |
 | 10 | Ổn định theo thời gian | PASS |
 | 11 | Viewport dọc | PASS |
-| 12 | Gương camera | PASS (xem ghi chú) |
+| 12 | Gương camera | **N/A — ngoài phạm vi đóng băng** (không thuộc Live AR; không tính vào kết quả) |
 | 13 | Hồi quy chế độ snapshot | PASS |
 | 14 | Dừng camera | PASS |
 
-**Ghi chú đối chiếu (cần Human Reviewer xác nhận, không sửa kết luận):** mã Live AR hiện yêu cầu camera sau (`environment`) và không lật hình trong chế độ này. Mục 12 "gương camera" có thể đề cập đến chế độ snapshot với camera trước. Người review cần xác nhận mục 12 áp dụng cho chế độ nào.
+**Quyết định phạm vi (người phụ trách, khi chấp nhận bản hoàn thiện):** mục 12 "gương camera" được đánh dấu N/A cho Live AR, vì Live AR dùng camera sau và không có đường lật gương trong phạm vi đóng băng. Kết quả áp dụng được: 13/13 PASS (mục 1–11 và 13–14).
 
-Đây không phải đo accuracy hay FPS trình duyệt. Số liệu 14/14 không thay thế bằng chứng hình ảnh hay video; hạn chế này được ghi trong `docs/LIMITATIONS.md`.
+Đây không phải đo accuracy hay FPS trình duyệt. Số liệu 13/13 không thay thế bằng chứng hình ảnh hay video; hạn chế này được ghi trong `docs/LIMITATIONS.md`.

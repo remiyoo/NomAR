@@ -19,7 +19,7 @@ Xem chi tiết: [`docs/MVP_GATE.md`](../docs/MVP_GATE.md). **P0 snapshot gate đ
 | M5 SUMMARY | PASS — file này |
 | M6 tài liệu | PASS — viết xong, đối chiếu với số liệu |
 | M7 repo sạch | PASS — quét hostname tunnel và secret trước commit |
-| **Live AR chức năng (P1)** | **PASS** — R3 HUMAN_VERIFIED_PASS 14/14 + kiểm thử tự động; xem `docs/LIVE_AR_GATE.md` |
+| **Live AR chức năng (P1)** | **PASS** — R3 HUMAN_VERIFIED_PASS 13/13 áp dụng (gương N/A) + kiểm thử tự động; xem `docs/LIVE_AR_GATE.md` |
 | **Nghiên cứu T5 đầy đủ** | **NOT_RUN / DEFERRED** — không hoàn thành theo kế hoạch gốc (clip thật, accuracy trên video thật); thu hẹp phạm vi có chủ đích |
 
 ## 2. Số GPU đã xác minh (VERIFIED)
