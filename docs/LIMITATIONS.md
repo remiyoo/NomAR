@@ -1,60 +1,84 @@
-# LIMITATIONS — giới hạn đã biết (cập nhật 14/12/2026, sau R1 và R2)
+# LIMITATIONS — giới hạn đã biết và hạng mục hoãn (bản cuối, 14/12/2026)
 
-## Đã xác minh (có bằng chứng)
-- Inference PaddleOCR PP-OCRv5 trên Tesla T4 (Kaggle), `actual_device: gpu:0`, không MOCK — `docs/R1_VERIFICATION.md`.
-- Luồng camera snapshot AR chạy được trên thiết bị thật — **chỉ theo xác nhận của Human Reviewer** (28/28, `docs/R2_CAMERA_CHECKLIST.md`). Agent không tự kiểm.
+## 1. Đã xác minh (có bằng chứng)
+- Suy luận PaddleOCR PP-OCRv5 trên Tesla T4 (Kaggle), `actual_device: gpu:0`, không MOCK — artifact `results/evidence/r1_kaggle_tesla_t4_20261214/`, `docs/R1_VERIFICATION.md`.
+- Chế độ snapshot và Live AR trên thiết bị thật — **xác nhận của Human Reviewer**, không do agent thực hiện: snapshot 28/28 (`docs/R2_CAMERA_CHECKLIST.md`); Live AR 14/14 (`docs/R3_LIVE_AR_CHECKLIST.md`).
+- Ảnh snapshot trên GPU (`docs/img/camera_gpu_*.png`) — artifact thị giác.
+- Đánh giá OCR, benchmark GPU và đánh giá theo dõi tổng hợp — artifact trong `results/`.
 
-## Chưa xác minh hoặc chưa có bằng chứng lưu trữ
-- **Không có ảnh chụp màn hình hay video** của bước camera → overlay trong repo. Gate M2 chưa đạt về hình thức (`docs/MVP_GATE.md`).
-- Chưa ghi nhận kiểm **hai tỷ lệ viewport** và **camera trước/mirror** trong báo cáo R2.
-- Thiết bị, hệ điều hành, trình duyệt của phiên R2 chưa được ghi.
-- Không có số CPU để đối chiếu với GPU; không tuyên bố tăng tốc.
-- Chưa đo riêng độ trễ mạng/tunnel; `client_overhead_ms` là phần còn lại, không phải network latency.
-- Chưa có log `nvidia-smi` nguyên văn trong lúc suy luận (chỉ có số đo bộ nhớ GPU).
-- Xác minh GPU dựa trên heuristic (bộ nhớ GPU tăng + PID); không dùng profiler.
+## 2. Chưa xác minh hoặc chưa có bằng chứng
+- Agent không tự chạy trình duyệt hay camera vật lý. Mọi kết luận về giao diện là xác nhận của người.
+- Chưa có clip video thật; chưa đo accuracy theo dõi trên video thật; chưa đo jitter trên camera thật.
+- Môi trường của R2 (thiết bị, trình duyệt) không được ghi. Môi trường R3 được ghi đầy đủ.
+- Chưa có log `nvidia-smi` nguyên văn trong lúc suy luận; xác minh GPU dựa trên bộ nhớ GPU và PID (heuristic, không dùng profiler).
 - Phiên GPU là **Kaggle**, không phải Colab.
-- Server không trả git SHA qua `/info`; việc server chạy đúng commit `07a09d1f` được suy ra từ bằng chứng khởi động, không kiểm trực tiếp qua API.
+- `/info` không trả git SHA; việc server chạy đúng commit `07a09d1f` được suy ra từ bằng chứng khởi động, không kiểm trực tiếp qua API.
+- Không có số CPU để đối chiếu với GPU; không tuyên bố tăng tốc.
+- Chưa đo riêng độ trễ mạng/tunnel. `client_overhead_ms` = `request_total_ms − server_ms` gồm mạng, tunnel, mã hóa và phân tích JSON; không phải độ trễ mạng riêng.
 
-## Nhãn và đánh giá
-- **Mọi nhãn đều UNVERIFIED** (test-set, `data/nom/label.csv`). Kết quả CER chỉ tham khảo.
-- Không có ground truth cho `real-images/` (R1–R10): chỉ có dự đoán, không có CER.
-- Nhãn hoành phi chỉ phủ một phần chữ hiển thị trong một số ảnh (giả thuyết cho `tnvnpf-hp-007`: mô hình đọc thêm chữ ngoài nhãn → bị tính là lỗi chèn). Chưa kiểm chứng.
-- Số CER lịch sử 27,52% (60 ảnh, cắt dòng) **không tái lập**; không so trực tiếp với 33,07% (90 ảnh, toàn ảnh).
-- Chữ giản/phồn và dạng biến thể (爲→為, 參→参, 賜→赐): model trả dạng giản hoặc biến thể, GT giữ phồn. Chuẩn hóa giản→phồn giảm CER khoảng 2,8 điểm; phần còn lại là lỗi nhận dạng/quy ước ký tự, báo riêng.
+## 3. Nhãn và đánh giá OCR
+- **Mọi nhãn đều UNVERIFIED** (`data/test-set`, `data/nom/label.csv`). Kết quả CER chỉ mang tính tham khảo, không phải benchmark đã xác nhận.
+- `real-images/` (R1–R10) không có nhãn: chỉ có dự đoán, không có CER.
+- Nhãn hoành phi có thể chỉ phủ một phần chữ hiển thị (giả thuyết cho `tnvnpf-hp-007`, chưa kiểm).
+- **CER lịch sử 27,52% không tái lập và không so trực tiếp** với 33,07% (khác bộ ảnh, khác phương pháp cắt dòng).
+- Chuẩn hóa raw → `nfkc_ws_han_s2t` (giảm ~2,8 điểm) gộp nhiều phép: NFKC, bỏ khoảng trắng, chỉ giữ chữ Hán, giản→phồn. Không diễn giải riêng là lỗi giản/phồn.
+- Pronunciation coverage là tỷ lệ chữ tra được trong bảng, **không phải độ chính xác phiên âm**.
 
-## Nhận dạng (từ phân tích lỗi T4)
-- **Thiếu ký tự là lỗi chủ đạo**: 1 833 xóa / 4 423 thao tác sửa (41%); chèn thừa chỉ 161 (4%).
-- Khung đôi khi bao đúng dòng chữ nhưng nhận dạng ít hơn số chữ thực (ví dụ `tnvnpf-hp-001`: khung phủ cả dòng, đọc 3 ký tự thay vì 4).
-- Số khung không khớp số annotation: 31/90 bằng nhau, 33 ít hơn, 26 nhiều hơn → phát hiện/tách dòng chưa ổn định.
-- Ảnh mờ, phối cảnh và xoay làm tăng lỗi (xoay tệ nhất, 35,26%).
-- Ảnh hoành phi chụp thực tế (13 ảnh) có CER 58,82% — kém hơn nhiều so với ảnh trong test-set.
+## 4. Phân tích lỗi OCR (bộ test-set, 4 423 thao tác sửa)
+- **Thay thế ký tự là nhóm lớn nhất**: 2 429 (54,9%). Nhiều cặp là biến thể dạng chữ (爲/為, 參/参, 賜/赐) và giản/phồn.
+- **Xóa** (ký tự GT không có trong dự đoán): 1 833 (41,4%). Số liệu hiện có không tách được nguyên nhân giữa phát hiện và nhận dạng; không quy riêng cho khâu phát hiện.
+- **Chèn** (ký tự thừa): 161 (3,6%).
+- Số khung dự đoán khác số annotation: 31/90 bằng nhau, 33 ít hơn, 26 nhiều hơn.
+- Ví dụ: `tnvnpf-hp-001` — khung bao đúng dòng chữ nhưng nhận dạng 3 ký tự thay vì 4, có một ký tự sai.
+- Xoay, mờ và phối cảnh làm tăng lỗi; xoay tệ nhất (35,26%).
+- Ảnh hoành phi chụp thực tế (13 ảnh) có raw CER 58,82%, cao hơn nhiều so với bộ test-set.
 
-## Thứ tự đọc
-Quy tắc hiện có (giữ nguyên theo AGENTS.md): sắp theo `(-cx, cy)`, đảo chuỗi khung ngang chủ yếu chữ Hán. Bố cục nhiều cột/khung dễ đọc sai thứ tự. Trên `hoành phi.jpeg` (CPU, trước đó): khung thô `南越教佛, 流, 光, 德, 極北通` ghép thành `德流佛教越南通北極光`. Trên bộ đánh giá, tác động sắp thứ tự không đáng kể (`before_reversal_raw` 33,09% so với 33,07%).
+## 5. Thứ tự đọc
+- Quy tắc hiện có giữ nguyên: sắp theo `(-cx, cy)`; đảo chuỗi trong từng khung ngang chủ yếu chữ Hán.
+- Bố cục nhiều cột hoặc nhiều khung có thể đọc sai thứ tự. Ví dụ trên `hoành phi.jpeg` (CPU, trước đó): khung thô `南越教佛, 流, 光, 德, 極北通` thành `德流佛教越南通北極光`.
+- `before_reversal_raw` (33,09%) chỉ đo khi **không áp dụng bước đảo chuỗi trong từng khung**. Nó không đo toàn bộ thuật toán sắp thứ tự, và chênh lệch 0,02 điểm không nói lên điều gì về thứ tự khung.
 
-## Phiên âm
-Nguồn Unihan `kVietnamese`, lấy âm đầu: có thể là âm thuần Việt (源 → nguồn). 北 không có trong Unihan nên bổ sung thủ công `北→bắc` (`server/phien_am_overrides.tsv`, chưa người kiểm). Chữ không tra được ra `[?]` (trong ảnh thật nhiều chữ Nôm/chữ hiếm). Coverage 86% là tỷ lệ tra được, **không phải độ chính xác**.
+## 6. Phiên âm
+- Nguồn Unihan `kVietnamese`, lấy **âm đầu tiên** khi có nhiều âm (138 mã điểm). Âm đầu có thể là âm thuần Việt (源 → nguồn).
+- 北 không có trong Unihan nên bổ sung thủ công `北→bắc` (`server/phien_am_overrides.tsv`); chưa người kiểm.
+- Chữ không tra được ra `[?]` (nhiều chữ Nôm và chữ hiếm trong ảnh thật).
 
-## Phạm vi sản phẩm
-- Chỉ là **camera snapshot AR**: OCR sau khi chụp; overlay gắn với đúng khung đã chụp; không tracking, không overlay liên tục. `scripts/video_demo.py` (optical flow) chưa chạy/đo.
-- Chỉ chữ Hán in/khắc/sơn trong phạm vi đánh giá. Không chữ Nôm thuần, chữ viết tay, dịch nghĩa.
-- Điện thoại truy cập web qua `http://IP-LAN` bị trình duyệt chặn camera (cần HTTPS). Trang HTTPS không gọi được backend `http://` (mixed content).
-- URL tunnel là **tạm thời** và đã có lần lỗi HTTP 429 khi tạo; không được hardcode hay commit.
+## 7. Snapshot và camera
+- Snapshot: OCR sau khi chụp; overlay gắn với đúng khung đã chụp; không theo dõi.
+- Chỉ kiểm hai bố cục viewport (ngang, dọc) với khung 16:9. Chưa kiểm tỷ lệ khung hình khác.
+- Điện thoại qua `http://IP-LAN` bị trình duyệt chặn camera; cần HTTPS. Trang HTTPS không gọi được backend `http://` (mixed content).
+- URL tunnel là tạm thời; đã có lỗi HTTP 429 khi tạo. Không được hardcode hay commit.
 
-## Backend và vận hành
+## 8. Live AR (P1, thử nghiệm)
+- Đây là **theo dõi cục bộ** giữa các lần OCR theo chu kỳ (mặc định 2 giây). Không phải nhận dạng thời gian thực trên mọi khung.
+- Đánh giá theo dõi chỉ trên chuỗi tổng hợp (một ảnh thật, chuyển động mượt, bộ phát hiện giả lập chính xác hoặc nhiễu ±3 px). Chưa có clip thật.
+- Jitter 0,001 px là của thuật toán với nhiễu giả lập; camera thật chưa đo.
+- Mất theo dõi khi chuyển động nhanh, mờ mạnh, ánh sáng đổi, bị che, hoặc cảnh trơn không đủ điểm đặc trưng. Khi đó chuỗi khởi động lại và chờ OCR (≈ 7 khung ở đánh giá tổng hợp, cộng thời gian mạng và OCR).
+- Khi camera hướng vào cảnh không có điểm đặc trưng, hệ thống không gửi OCR cho đến khi có điểm đặc trưng. Đây là hành vi có chủ đích, không phải lỗi.
+- Hợp nhất văn bản bỏ phiếu theo IoU; không phải mô hình thời gian đầy đủ. Lỗi OCR có hệ thống (sai đều một chữ) không được sửa bằng bỏ phiếu.
+- Số 8,7 ms là đo trên Node.js, không phải FPS trình duyệt.
+- Live AR dùng camera sau và không có đường lật gương trong mã. Mục gương trong R3 cần người review xác nhận phạm vi.
+
+## 9. Backend và vận hành
 - Khóa suy luận trong một process; một worker. Chưa kiểm tải đồng thời có kiểm soát trên GPU.
-- PaddleOCR 3.8.0 từng tự chuyển GPU→CPU bằng cảnh báo khi không có GPU; `PaddleBackend` đã chặn hành vi này, đã kiểm trên runtime thật (không fallback xảy ra).
+- PaddleOCR 3.8.0 từng tự chuyển GPU→CPU kèm cảnh báo; `PaddleBackend` chặn hành vi này và đã kiểm trên runtime thật (không xảy ra fallback).
 - Hai GPU T4 có sẵn nhưng chỉ dùng `gpu:0`.
 - CORS mặc định `*` (API không dùng cookie). Nên siết khi triển khai thật.
-- Ảnh nguồn trong repo nhỏ (≤ 1000 px): cỡ 1024/1280 trong benchmark phóng to ảnh.
-- `npm audit`: đã xử lý bằng `npm audit fix` không phá vỡ (0 lỗ hổng sau sửa, lint/build/test vẫn xanh). `pip-audit` chưa chạy.
+- Ảnh nguồn trong repo nhỏ (≤ 1000 px): cỡ 1024/1280 trong benchmark là phóng to ảnh.
+- `npm audit`: 0 lỗ hổng sau `npm audit fix` không phá vỡ. `pip-audit` chưa chạy.
 
-## Live AR (P1, thử nghiệm)
-- Đây là **theo dõi cục bộ** giữa các lần OCR. OCR chạy theo chu kỳ (mặc định 2 giây), không trên mọi khung. Không được gọi là nhận dạng thời gian thực.
-- Đánh giá theo dõi chỉ trên chuỗi tổng hợp từ một ảnh thật, chuyển động mượt, bộ phát hiện giả lập (hoàn hảo hoặc nhiễu ±3 px). Chưa có clip camera thật nào; plan T5 yêu cầu ≥3 clip thật (NOT_RUN).
-- Jitter 0,001 px là của thuật toán với nhiễu giả lập; camera thật (phơi sáng, rolling shutter, autofocus) chưa được đo.
-- Theo dõi có thể mất khi chuyển động nhanh, mờ mạnh, ánh sáng thay đổi, hoặc che khuất; khi đó chuỗi khởi động lại và chờ OCR (≈ 7 khung ở đánh giá tổng hợp, cộng thời gian mạng).
-- Đối tượng phẳng và kết cấu đủ nhiều được ưu tiên; khung trơn (tường, nền một màu) có thể không đủ điểm đặc trưng và gây mất theo dõi.
-- Hợp nhất văn bản dùng bỏ phiếu đơn giản theo IoU; không phải mô hình thời gian đầy đủ. Lỗi OCR có hệ thống (ví dụ luôn sai một chữ) không được sửa bằng bỏ phiếu.
-- Mỗi khung trong trình duyệt phụ thuộc máy; số 8,7 ms là đo trên Node, không phải trình duyệt.
-- Camera sau được dùng ở chế độ Live AR; mirror và camera trước không được kiểm riêng cho Live AR.
+## 10. Lỗi nhỏ đã biết (không chặn demo)
+- Cờ `busyRef` trong `LiveAR.jsx` có thể bị xóa muộn khi một phiên bị dừng rồi bật lại trong lúc một yêu cầu cũ chưa hoàn tất. Khi đó có thể có hai yêu cầu cùng lúc; yêu cầu cũ đã bị hủy khi dừng nên ảnh hưởng giới hạn. Không tái hiện được trong thử nghiệm.
+- Lớp preview canvas trong Live AR dùng lớp CSS chung với snapshot; tỷ lệ hiển thị trên viewport rất cao chưa được đo riêng ngoài kiểm tra của người.
+
+## 11. Hạng mục hoãn (Deferred work — không thuộc phạm vi đóng băng)
+- Đánh giá định lượng trên ít nhất ba clip video thật (plan T5).
+- Mở rộng thí nghiệm robustness theo dõi (chuyển động nhanh, ánh sáng, nhiều mục tiêu).
+- Tối ưu độ phân giải OCR giữa độ chính xác và độ trễ.
+- Cải thiện thuật toán sắp thứ tự đọc (bố cục nhiều cột và nhiều khung).
+- Cải thiện từ điển phiên âm (đa âm, chữ Nôm, kiểm chứng bởi người đọc được chữ Hán-Nôm).
+- Nắn phối cảnh (perspective rectification).
+- So sánh các mô hình chuyên Hán-Nôm.
+- Fine-tune OCR.
+- Triển khai trên di động.
+- AR nâng cao và tái dựng 3D.

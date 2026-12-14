@@ -105,3 +105,19 @@ test('OCR thất bại giải phóng slot; kết quả cũ không được gắn
   assert.equal(c.step(frame(2), W, H, 66).requestKeyframe, true, 'sau lỗi phải được gửi lại')
   assert.equal(c.onFailure(id).accepted, false)
 })
+
+test('track không bao giờ hiển thị với biến đổi đồng nhất sau khi lịch sử khung đã hết hạn', () => {
+  // Demonstrated defect: track giữ frameNo cũ; khi lịch sử bị cắt, overlay trả về tọa độ cũ tuyệt đối.
+  const c = new LiveController({ keyframeIntervalMs: 1e9, historySize: 30 })
+  c.step(frame(0), W, H, 0)
+  c.step(frame(1), W, H, 33)
+  const id = c.beginRequest(33)
+  c.step(frame(2), W, H, 66)
+  c.onResult(id, detection(1), 66)
+  assert.equal(c.overlay().length, 1)
+  // theo dõi tiếp nhưng không có kết quả OCR mới trong thời gian dài
+  for (let k = 3; k <= 80; k++) c.step(frame(k), W, H, 66 + k)
+  const shown = c.overlay()
+  // Hoặc track bị gỡ, hoặc vị trí vẫn đúng với chữ ở khung hiện tại (không dùng tọa độ cũ)
+  if (shown.length) assert.ok(err(shown[0].points, gtAt(80)) < 5, `overlay lệch ${err(shown[0].points, gtAt(80)).toFixed(1)} px`)
+})

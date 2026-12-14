@@ -1,22 +1,26 @@
 # SUMMARY — nguồn duy nhất cho mọi con số dùng trong slide/báo cáo
 
-Cập nhật: 14/12/2026 · commit code: `07a09d1f91de402859907a3d094c55f65578d039` (nhánh `demo`, đã push) + thay đổi T4–T9 chưa commit.
+Cập nhật cuối: 14/12/2026 (phiên hoàn thiện). Commit nền: `07a09d1f` (đã push `origin/demo`); bằng chứng và kết quả T4–T9 ở `2d87858b`; Live AR ở `17f94525`; hiệu chỉnh cuối ở commit hoàn thiện (xem `docs/TASK_STATUS.md`). Nhánh `main` không thay đổi.
 Mọi số bên dưới đều có file nguồn trong repo. **Số không có dòng trong file này thì không đưa vào slide/báo cáo.**
 
 Trạng thái: `VERIFIED` (chạy thật, có bằng chứng) · `UNVERIFIED` (nhãn chưa được xác nhận) · `HUMAN_VERIFIED_PASS` (xác nhận của người, không phải agent) · `MOCK` · `CPU_FALLBACK` · `NOT_RUN` · `BLOCKED`.
 
 ## 1. Trạng thái tiêu chí
-Xem chi tiết: [`docs/MVP_GATE.md`](../docs/MVP_GATE.md). **P0 snapshot gate đóng** (xem `docs/MVP_GATE.md`); nhóm sửa lỗi A/B/C chưa xác nhận được.
+Xem chi tiết: [`docs/MVP_GATE.md`](../docs/MVP_GATE.md). **P0 snapshot gate đóng** (xem `docs/MVP_GATE.md`). Các phát hiện kiểm toán cụ thể đã được xử lý; không còn điều kiện A/B/C.
 
 | Mã | Trạng thái |
 |---|---|
-| M1 server + GPU | VERIFIED (R1) |
-| M2 web camera AR snapshot | PASS: HUMAN_VERIFIED_PASS 28/28 + ảnh GPU trong `docs/img/` (hai bố cục viewport) |
-| M3 video/tracking | NOT_RUN (clip thật); theo dõi Live AR đo trên chuỗi tổng hợp (mục 7) |
-| M4 eval + latency GPU | VERIFIED (số đo thật, nhãn UNVERIFIED) |
-| M5 SUMMARY | file này |
-| M6 tài liệu | VERIFIED (viết xong; số khớp file này) |
-| M7 repo sạch | VERIFIED khi kiểm trước commit |
+| Mã | Trạng thái |
+|---|---|
+| M1 server + GPU | PASS — R1 (ARTIFACT) + kiểm thử tự động |
+| M2 web camera snapshot | PASS — R2 HUMAN_VERIFIED_PASS 28/28 + ảnh GPU (ARTIFACT) |
+| M3 video/tracking (P1, T5) | DEFERRED — clip video thật ≥3 NOT_RUN; theo dõi Live AR đo trên chuỗi tổng hợp (SYNTHETIC, mục 7) |
+| M4 eval + latency GPU | PASS — số đo thật (ARTIFACT); nhãn UNVERIFIED |
+| M5 SUMMARY | PASS — file này |
+| M6 tài liệu | PASS — viết xong, đối chiếu với số liệu |
+| M7 repo sạch | PASS — quét hostname tunnel và secret trước commit |
+| **Live AR chức năng (P1)** | **PASS** — R3 HUMAN_VERIFIED_PASS 14/14 + kiểm thử tự động; xem `docs/LIVE_AR_GATE.md` |
+| **Nghiên cứu T5 đầy đủ** | **NOT_RUN / DEFERRED** — không hoàn thành theo kế hoạch gốc (clip thật, accuracy trên video thật); thu hẹp phạm vi có chủ đích |
 
 ## 2. Số GPU đã xác minh (VERIFIED)
 
@@ -74,13 +78,13 @@ Nguồn: `results/eval_gpu/eval_gpu_testset_20261214T104704.md` (+ `.json`, `.cs
 Ghi chú:
 - So với ảnh gốc (31,63%), các biến thể thay đổi từ −0,5 điểm (glare_noise, thấp hơn gốc) đến +3,6 điểm (rotate). Mức thay đổi nhỏ trên bộ này.
 - Coverage phiên âm 86% là tỷ lệ chữ tra được, **không phải độ chính xác phiên âm**.
-- Chênh raw − s2t ≈ 2,8 điểm: lỗi do khác dạng chữ giản/phồn (model trả chữ giản, GT giữ phồn), không phải lỗi nhận dạng hoàn toàn.
+- Chênh raw − s2t ≈ 2,8 điểm: gộp nhiều phép chuẩn hóa (NFKC, bỏ khoảng trắng, chỉ giữ chữ Hán, giản→phồn). Không tách riêng được phần giản/phồn; model có trả chữ giản trong khi nhãn giữ phồn, nhưng không diễn giải chênh lệch này là lỗi giản/phồn thuần túy.
 
 **Phân tích lỗi (`..._errors.md`)**, trên tổng 4 423 thao tác sửa:
-- Xóa (model bỏ sót ký tự): **1 833** (41%). Thay thế: 2 429 (55%). Chèn (thừa): 161 (4%). Thiếu ký tự là lỗi chủ đạo.
+- Thay thế: **2 429** (54,9%) — nhóm lớn nhất. Xóa (ký tự GT không có trong dự đoán): 1 833 (41,4%), có thể do bỏ sót khi phát hiện hoặc nhận dạng (không tách được). Chèn (ký tự thừa): 161 (3,6%).
 - Cặp nhầm phổ biến nhất: 爲→為 (132), 時→寺 (42), 參→参 (38), 入→八 (23), 名→各 (21). Nhiều cặp là biến thể dạng chữ hoặc giản/phồn, không phải lỗi hình ảnh hoàn toàn.
 - Số khung so với số annotation (trên 90 ảnh): **31** bằng nhau, **33** ít khung hơn, **26** nhiều khung hơn. Dấu hiệu lỗi phát hiện/tách dòng ở cả hai chiều.
-- Tác động sắp thứ tự đọc: `before_reversal_raw` 33,09% so với raw 33,07% — **không đáng kể** trên bộ này.
+- `before_reversal_raw` (33,09%) chỉ đo khi **không áp dụng bước đảo chuỗi trong từng khung ngang chữ Hán**; không đo toàn bộ thuật toán sắp thứ tự. Chênh lệch 0,02 điểm trên bộ này.
 
 ### 3.2 Bộ hoành phi ảnh chụp `data/nom/label.csv` — 13 ảnh
 Nguồn: `results/eval_gpu/eval_gpu_hoanh_phi_20261214T104726.md`. Nguồn nhãn `nom_foundation`, **UNVERIFIED** (chưa có người kiểm). 51 ký tự GT. Lỗi API: 0.
@@ -144,5 +148,12 @@ Với bộ phát hiện nhiễu ±3 px: live_full center err TB **0,95 px**, p95
 | Thời gian mỗi khung theo dõi | TB 8,7 ms, p95 13,1 ms | Node, CPU; không phải trình duyệt |
 | Jitter trên cảnh tĩnh + nhiễu cảm biến ±3 mức xám | 0,001 px | chỉ của thuật toán; **không** phải jitter camera thật |
 | Hợp nhất văn bản, OCR trả sai 30% | 100% khung đúng (bỏ phiếu) · 67,9% (kết quả mới nhất) | dữ liệu giả lập, tất định |
+
+**Mẫu số và xử lý khung mất** (theo `web/scripts/eval_tracking.mjs`):
+- *center err* và *p95*: chỉ tính trên khung **có kết quả hiển thị** (mẫu số = cột "khung có kết quả").
+- *IoU TB*: trung bình trên **toàn bộ 300 khung**; khung không có kết quả tính IoU = 0 (nên IoU TB phụ thuộc độ phủ).
+- *khung IoU≥0,5*: đếm trên **toàn bộ 300 khung**. Với theo dõi đầy đủ, mọi khung có kết quả đều có IoU ≥ 0,5 (277/277); tỷ lệ 92,3% là độ phủ, không phải độ chính xác trên khung hiển thị.
+- Khung mất theo dõi (đoạn nhiễu 150–158 và 6 khung chờ kết quả đầu) không có kết quả trong biến thể theo dõi. Biến thể baseline **không biết** mất theo dõi nên vẫn hiển thị polygon cũ; các khung này được tính trong sai số của baseline.
+- Lần chạy lại sau khi sửa lỗi overlay (`eval_tracking_2026-12-14T1237`) cho kết quả trùng khớp lần chạy gốc (`…T1219`).
 
 Ý nghĩa: bù trễ là phần đóng góp lớn nhất (≈ 11,9 px → 0,04 px trong điều kiện lý tưởng). Các con số này chỉ đúng với chuyển động đã mô phỏng; chưa đo trên camera cầm tay thật (xem R3 và `docs/LIVE_AR_GATE.md`).

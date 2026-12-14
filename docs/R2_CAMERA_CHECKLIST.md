@@ -1,6 +1,6 @@
 # R2 — Checklist kiểm camera AR trên thiết bị thật (người phụ trách, ~15 phút)
 
-Trạng thái hiện tại: **camera thật `NOT_RUN`**. Code T3 đã build/lint/unit-test (20 test logic thuần) nhưng **chưa có ai chạy UI trong trình duyệt**; kết quả dưới đây là bằng chứng cần bạn tạo.
+Trạng thái cuối cùng: **R2 HUMAN_VERIFIED_PASS (28/28, xác nhận của người)** — xem mục "Kết quả R2" bên dưới. Phần hướng dẫn dưới đây là quy trình kiểm đã dùng; agent không tự chạy trình duyệt hay camera.
 
 ## Chuẩn bị
 1. Server giả (không cần GPU): `NOMAR_OCR_BACKEND=fake .venv\Scripts\python.exe -m uvicorn server.app:app --host 0.0.0.0 --port 8000`
@@ -55,9 +55,16 @@ Nội dung đã được Human Reviewer xác nhận: bật camera, xem trước,
 Backend trong phiên kiểm: remote GPU (Kaggle, Tesla T4), chạy PaddleBackend, không MOCK. Xem `docs/R1_VERIFICATION.md`.
 
 ### Giới hạn bắt buộc phải giữ
-- **Không có ảnh chụp màn hình hay video nào được thu thập.** Tiêu chí T3 "Xong khi" và gate MVP yêu cầu bằng chứng hình ảnh lưu trong repo (`docs/img/` hoặc `results/evidence/`). Hạng mục này **chưa đạt** về mặt hình thức; xem `docs/MVP_GATE.md`.
+- **(Ghi tại thời điểm R2)** Không có ảnh chụp màn hình hay video nào được thu thập. *Cập nhật sau đó:* có bốn ảnh trong `docs/img/` — hai ảnh snapshot GPU (hai bố cục viewport) và hai ảnh MOCK chỉ để kiểm giao diện; xem `docs/img/README.md`. Không có video. Tiêu chí T3 "Xong khi" và gate MVP yêu cầu bằng chứng hình ảnh lưu trong repo (`docs/img/` hoặc `results/evidence/`). Hạng mục này **chưa đạt** về mặt hình thức; xem `docs/MVP_GATE.md`.
 - Không ghi nhận riêng việc kiểm **hai tỷ lệ khung hình/viewport** và **camera trước/mirror** trong 28 mục đã báo cáo; cần Human Reviewer xác nhận riêng nếu gate yêu cầu.
 - Nền tảng cụ thể (thiết bị, hệ điều hành, trình duyệt, phiên bản) **chưa được ghi trong bản báo cáo này**; cần bổ sung.
 
 ### Độ trễ do Human Reviewer đo tay (sơ bộ, KHÔNG phải benchmark chính thức)
 Các giá trị nhập tay (ms): 811, 777, 1100, 900, 800. Trung bình 877,6 · median 811 · min 777 · max 1100. Số này không đến từ script, không có cỡ ảnh/số lượt chuẩn, và không được trộn vào T6. Số benchmark chính thức là `results/bench_gpu/`.
+
+---
+
+## Đối chiếu R2 (cập nhật 14/12/2026, phiên hoàn thiện)
+- R2 (28/28) là xác nhận của Human Reviewer cho chế độ snapshot. Môi trường cụ thể của R2 **chưa được ghi**; môi trường được ghi đầy đủ nằm trong R3 (`docs/R3_LIVE_AR_CHECKLIST.md`).
+- Ảnh được lưu trong repo cho snapshot: `docs/img/camera_gpu_landscape.png` và `camera_gpu_portrait.png` (GPU, hai bố cục viewport). Hai ảnh `fake_*.png` là MOCK, không dùng làm bằng chứng GPU.
+- Trạng thái cuối cùng của M2 xem `docs/MVP_GATE.md`.

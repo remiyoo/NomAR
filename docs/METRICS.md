@@ -4,8 +4,8 @@
 - Edit distance Levenshtein theo ký tự (code point) giữa ground truth (GT) và chuỗi dự đoán `text` của API (thứ tự đọc).
 - **CER micro** = Σ edit distance / Σ số ký tự GT (không phải trung bình CER từng ảnh). GT rỗng: ảnh đóng góp số ký tự thừa vào tử số, 0 vào mẫu số; nếu tổng ký tự GT = 0 thì CER là `n/a`.
 - **raw** (chính): so nguyên văn, không chuẩn hóa. Chữ phồn thể được giữ như GT.
-- Chuẩn hóa (phụ, báo riêng, không thay raw): `nfkc_ws` (NFKC + bỏ khoảng trắng), `nfkc_ws_han` (+ chỉ giữ chữ Hán), `nfkc_ws_han_s2t` (+ giản→phồn bằng OpenCC). Không xóa ký tự khó/hiếm để cải thiện CER.
-- `before_reversal_raw`: CER nếu không đảo chuỗi trong khung ngang — chỉ để phân tích tác động sắp thứ tự.
+- Chuẩn hóa (phụ, báo riêng, không thay raw): `nfkc_ws` (NFKC + bỏ khoảng trắng), `nfkc_ws_han` (+ chỉ giữ chữ Hán), `nfkc_ws_han_s2t` (+ giản→phồn bằng OpenCC). Chênh lệch giữa raw và các cấu hình này gộp nhiều phép chuẩn hóa; không diễn giải riêng là lỗi giản/phồn. Không xóa ký tự khó/hiếm để cải thiện CER.
+- `before_reversal_raw`: CER khi không áp dụng bước đảo chuỗi trong từng khung ngang chữ Hán. Chỉ đo tác động của bước đảo trong khung, không phải toàn bộ thuật toán sắp thứ tự.
 - Báo theo `condition` và theo trạng thái nhãn (`VERIFIED`/`UNVERIFIED`). Nhãn UNVERIFIED ⇒ kết quả chỉ tham khảo.
 - Nhãn không được lấy từ OCR/LLM/VLM. Ảnh biến thể cùng ảnh gốc luôn cùng split; `test-set` không dùng để train/tune.
 

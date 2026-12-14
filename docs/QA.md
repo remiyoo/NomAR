@@ -1,33 +1,41 @@
-# QA — hỏi đáp (khớp `results/SUMMARY.md`, cập nhật 14/12/2026)
+# QA — hỏi đáp (bản cuối, 14/12/2026; số khớp `results/SUMMARY.md`)
 
-**Đây là AR thời gian thực không?** Không. Là camera snapshot AR: OCR sau khi chụp, overlay gắn với đúng khung đã chụp. Tracking liên tục là mở rộng (P1), chưa triển khai.
+**Đây có phải AR thời gian thực không?** Không. Snapshot AR là chụp → OCR → overlay gắn với khung đã chụp. Live AR (thử nghiệm) là theo dõi cục bộ bằng luồng quang học giữa các lần OCR theo chu kỳ 2 giây. Không nhận dạng trên mọi khung.
 
-**OCR có chạy trên GPU không?** Có. Đã xác minh trên Tesla T4 (Kaggle): `actual_device: gpu:0`, không MOCK, PaddlePaddle 3.3.1, PaddleOCR 3.8.0 (`docs/R1_VERIFICATION.md`). Lưu ý: bằng chứng là số đo bộ nhớ GPU và PID, không phải profiler; nvidia-smi nguyên văn trong lúc suy luận chưa được lưu.
+**OCR có chạy trên GPU không?** Có. Đã xác minh trên Tesla T4 (Kaggle): `actual_device: gpu:0`, `mock: false`, PaddlePaddle 3.3.1, PaddleOCR 3.8.0 (`docs/R1_VERIFICATION.md`). Xác minh dựa trên bộ nhớ GPU và PID tiến trình, không dùng profiler.
 
-**Camera đã chạy trên thiết bị thật chưa?** Có, theo xác nhận của Human Reviewer: 28/28 kiểm tra (`HUMAN_VERIFIED_PASS`). Agent không tự kiểm. Chưa có ảnh/video lưu trong repo, nên gate M2 vẫn chưa đạt về hình thức.
+**Chụp ảnh và Live AR đã chạy trên thiết bị thật chưa?** Có, theo xác nhận của Human Reviewer: snapshot 28/28 (R2), Live AR 14/14 (R3, ThinkPad L14 Gen 6, Windows 11 26H2, Edge 159, camera tích hợp 1920×1080). Agent không tự chạy trình duyệt hay camera. Ảnh snapshot trên GPU có trong `docs/img/`.
 
-**CER là bao nhiêu?** Trên 90 ảnh `test-set` (15 gốc + 75 biến thể), raw CER **33,07%**, chuẩn hóa giản→phồn **30,28%**. Nhãn UNVERIFIED nên chỉ tham khảo. Trên 13 ảnh hoành phi chụp thực tế: raw **58,82%**.
+**CER là bao nhiêu?** Bộ 90 ảnh test-set (15 gốc + 75 biến thể): raw CER **33,07%**; chuẩn hóa `nfkc_ws_han_s2t` **30,28%**. Bộ 13 ảnh hoành phi chụp thực tế: raw **58,82%**. Mọi nhãn đều UNVERIFIED, nên chỉ mang tính tham khảo.
 
-**Vì sao CER cao?** Phân tích lỗi: thiếu ký tự là lỗi chủ đạo (xóa 41% thao tác sửa); một phần là khác dạng chữ giản/phồn (~2,8 điểm); một số khung không khớp số annotation; ảnh chụp thực tế khó hơn ảnh trong bộ test.
+**Lỗi OCR chủ yếu là gì?** Thay thế ký tự chiếm 54,9% thao tác sửa, xóa 41,4%, chèn 3,6%. Nhiều thay thế là biến thể dạng chữ hoặc giản/phồn. Số liệu hiện có không tách được xóa do phát hiện hay do nhận dạng.
 
-**Số 27,52% lịch sử có còn đúng không?** Chưa tái lập. Phương pháp khác (cắt dòng theo GT, 60 ảnh). Không so trực tiếp với 33,07%.
+**Vì sao chuẩn hóa giảm CER khoảng 2,8 điểm?** Chênh lệch raw và `nfkc_ws_han_s2t` gộp nhiều phép chuẩn hóa: NFKC, bỏ khoảng trắng, chỉ giữ chữ Hán, giản→phồn. Không thể nói phần này hoàn toàn là giản/phồn.
 
-**Vì sao có ký tự sai giữa phồn và giản?** Model thường trả dạng giản (赐, 业, 陈), trong khi nhãn giữ phồn (賜, 業, 陳). Đây là lỗi quy ước; chuẩn hóa s2t giảm được phần này.
+**Số 27,52% lịch sử có còn đúng không?** Chưa tái lập. Phương pháp và bộ ảnh khác (cắt dòng theo GT, 60 ảnh). Không so trực tiếp với 33,07%.
 
-**Độ trễ bao nhiêu?** Trên GPU T4, 20 lượt đo mỗi cỡ, sau warm-up: thời gian server median 75 ms (cạnh 480) đến 218 ms (cạnh 1280); tổng phía client median 736 ms đến 1 626 ms qua URL công khai. Cỡ 1024 và 1280 phóng to từ ảnh nguồn 1000 px.
+**Phiên âm chính xác bao nhiêu?** Không đo độ chính xác phiên âm. Chỉ có `phien_am_coverage` là tỷ lệ chữ Hán tra được trong bảng (~86%). Âm đầu tiên của Unihan có thể là âm thuần Việt (源→nguồn).
 
-**`client_overhead_ms` là gì?** `request_total_ms − server_ms`: gồm tunnel, mạng, mã hóa, phân tích JSON. Không phải độ trễ mạng riêng; chưa đo tách.
+**Độ trễ bao nhiêu?** Trên T4, 20 lượt đo mỗi cỡ, sau warm-up: `server_ms` median 75 ms (cạnh 480) đến 218 ms (cạnh 1280). Tổng phía client median 736 ms đến 1 626 ms qua URL công khai. Cỡ 1024 và 1280 phóng to từ ảnh nguồn 1000 px.
 
-**Có so với CPU không?** Chưa có đối chứng CPU cùng môi trường. Số CPU cục bộ (~7 s) chỉ để kiểm API, không dùng để so.
+**`client_overhead_ms` là gì?** `request_total_ms − server_ms`. Gồm mạng, tunnel, mã hóa, phân tích JSON và phần xử lý phía client. Không phải độ trễ mạng riêng.
 
-**Số 877 ms do người đo có phải benchmark không?** Không. Đó là số tay sơ bộ của Human Reviewer (mean 877,6; median 811); không trộn với bảng benchmark.
+**Có so với CPU không?** Không có đối chứng CPU cùng môi trường, nên không tuyên bố tăng tốc. Số CPU cục bộ (~7 s) chỉ dùng để kiểm API.
 
-**Vì sao có FakeBackend?** Phát triển và test offline. Kết quả gắn nhãn MOCK; không dùng làm bằng chứng OCR hay GPU.
+**Theo dõi Live AR chính xác đến đâu?** Trên chuỗi tổng hợp từ ảnh thật, có ground truth biến đổi: sai số tâm 0,04 px (detector chính xác) và 0,95 px (detector nhiễu 3 px), so với 38,5 px cho baseline không theo dõi. Đây là SYNTHETIC; không phải accuracy trên video thật.
 
-**Có fallback CPU không?** Chỉ khi đặt `NOMAR_DEVICE=cpu` hoặc `DEVICE="cpu"`, và gắn `CPU_FALLBACK`. Không tự chuyển CPU khi yêu cầu GPU.
+**Có đánh giá trên video thật không?** Chưa. Yêu cầu ≥3 clip thật của kế hoạch T5 không được thực hiện; đây là hạng mục hoãn có chủ đích (`docs/LIVE_AR_GATE.md`).
 
-**Thứ tự đọc có đúng không?** Đúng cho hoành phi một dòng; bố cục nhiều cột/khung có thể đọc sai. Trên bộ đánh giá, tác động không đáng kể, nhưng trên một số ảnh thực tế thì có.
+**Hợp nhất văn bản (temporal fusion) làm gì?** Ghép các kết quả OCR qua nhiều lần chụp bằng IoU, rồi hiển thị văn bản đa số của mỗi vùng. Trong thử nghiệm có 30% lần OCR trả sai chữ, cách này đúng 100% khung so với 67,9% khi chỉ hiển thị kết quả mới nhất (dữ liệu giả lập).
 
-**Dữ liệu gốc có bị sửa không?** Không. `data/`, `synth_images.py`, `requirements.txt` gốc giữ nguyên. Số liệu được tạo ra từ bản sao chỉ đọc.
+**Số 877 ms do người đo có phải benchmark không?** Không. Đó là số tay sơ bộ của Human Reviewer ở một lần kiểm; không trộn với benchmark.
 
-**URL tunnel có trong tài liệu không?** Không. URL tạm thời chỉ dùng để gọi API lúc chạy; không được ghi vào repo.
+**Vì sao có FakeBackend?** Để phát triển và kiểm giao diện offline. Kết quả gắn nhãn MOCK. Không dùng làm bằng chứng OCR hay GPU.
+
+**Có fallback CPU không?** Chỉ khi đặt chủ động `NOMAR_DEVICE=cpu` hoặc `DEVICE="cpu"`, và kết quả gắn `CPU_FALLBACK`. Không tự chuyển CPU khi yêu cầu GPU.
+
+**Dữ liệu gốc có bị sửa không?** Không. `data/`, `synth_images.py` và `requirements.txt` gốc giữ nguyên.
+
+**URL tunnel có trong tài liệu không?** Không. URL là tạm thời, chỉ dùng khi chạy; không ghi vào repo.
+
+**Gate nào đã đóng?** P0 Snapshot MVP: PASS. P1 Live AR chức năng: PASS trong phạm vi đóng băng. Nghiên cứu T5 đầy đủ: NOT_RUN / DEFERRED.

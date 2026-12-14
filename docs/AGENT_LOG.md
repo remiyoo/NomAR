@@ -217,3 +217,40 @@ Mỗi mục theo mẫu trong `AGENTS.md` mục 12. Agent: GitHub Copilot (đơn 
 - Kiểm trên camera vật lý: **HUMAN_PENDING** (R3).
 - Trình duyệt chưa chạy; LiveAR chưa được kiểm mount trong môi trường trình duyệt.
 - Không push; commit cục bộ chỉ sau khi rà soát.
+
+---
+
+## Phiên hoàn thiện — đóng băng phạm vi, nghiệm thu và đóng dự án (14/12/2026)
+
+Mục tiêu: đóng phát triển tính năng; đồng bộ trạng thái; rà soát mã; hiệu chỉnh diễn giải; lập báo cáo cuối. Không thêm tính năng hay kiến trúc mới.
+
+### Xác nhận của người (không do agent thực hiện)
+- **R3 — Live AR trên camera vật lý: 14/14 PASS** (ThinkPad L14 Gen 6 · Windows 11 26H2 · Edge 159.0.4402.55 · camera tích hợp 1920×1080 · localhost · GPU Tesla T4 Kaggle). Ghi nhận đầy đủ tại `docs/R3_LIVE_AR_CHECKLIST.md`. Mục gương (#12) cần xác nhận phạm vi vì Live AR dùng camera sau.
+- R2 (snapshot, 28/28) được đối chiếu: môi trường không ghi trong R2, được ghi trong R3.
+
+### Rà soát mã và sửa lỗi đã chứng minh
+- Rà soát `tracker.js`, `liveController.js`, `LiveAR.jsx`, camera lifecycle, tích hợp API OCR, snapshot.
+- **Lỗi đã chứng minh (đã sửa):** track giữ khung neo đã hết hạn trong lịch sử 300 khung; `overlay()` rơi về `IDENTITY` nên polygon hiển thị ở tọa độ cũ tuyệt đối. Test hồi quy `track không bao giờ hiển thị với biến đổi đồng nhất…` cho thấy lệch 79,2 px trước khi sửa. Sau sửa: track bị gỡ khi khung neo hết hạn; bộ ghép không nhận `null`.
+- Không sửa: thuật toán theo dõi, kiến trúc, phụ thuộc.
+- **Ghi nhận, không sửa (không đủ bằng chứng là lỗi nghiêm trọng):** `busyRef` trong `LiveAR.jsx` có thể bị xóa muộn khi phiên bị dừng và bật lại trong lúc yêu cầu cũ chưa xong; yêu cầu cũ đã bị hủy khi dừng. Không tái hiện được. Ghi trong `docs/LIMITATIONS.md` mục 10.
+
+### Hiệu chỉnh diễn giải thực nghiệm
+- Phân tích lỗi: thay thế 2 429 (54,9%) là nhóm lớn nhất; xóa 1 833 (41,4%); chèn 161 (3,6%). Đã bỏ cách diễn đạt "thiếu ký tự là lỗi chủ đạo" và quy xóa riêng cho khâu phát hiện. Sửa `eval/error_analysis.py` và báo cáo dẫn xuất (`*_errors.md`) từ JSON gốc không đổi. Không chạy lại GPU.
+- `before_reversal_raw`: chỉ đo khi không áp dụng bước đảo chuỗi trong từng khung; không đo toàn bộ thuật toán sắp thứ tự. Sửa `eval/run_eval.py` (chú thích), `METRICS`, `SUMMARY`, `LIMITATIONS`.
+- Chênh lệch raw − s2t gộp nhiều phép chuẩn hóa; không gọi là lỗi giản/phồn thuần túy.
+- Phiên âm: coverage là tỷ lệ tra được, không phải độ chính xác (đã nhất quán trong tài liệu).
+- Client overhead không chỉ là mạng: gồm tunnel, mã hóa, phân tích JSON.
+- CER lịch sử 27,52% không so trực tiếp với 33,07%.
+- Nhãn vẫn UNVERIFIED.
+- Metric theo dõi: mẫu số được ghi rõ (center err trên khung có kết quả; IoU TB trên toàn bộ khung với khung mất = 0; khung IoU≥0,5 trên toàn bộ khung; khung mất được tính trong sai số baseline). Xác nhận bằng lần chạy lại `eval_tracking_2026-12-14T1237` (trùng `…T1219`).
+
+### Tài liệu cập nhật
+- `docs/MVP_GATE.md` (viết lại: P0 PASS, không còn điều kiện A/B/C), `docs/LIVE_AR_GATE.md` (viết lại: functional PASS, T5 NOT_RUN/DEFERRED, tách ba trạng thái), `docs/TASK_STATUS.md` (checkpoint duy nhất có hiệu lực), `docs/LIMITATIONS.md` (viết lại; có mục hạng mục hoãn), `docs/QA.md`, `docs/DEMO_RUNBOOK.md` (viết lại; có phương án dự phòng), `docs/slides_outline.md`, `docs/R2_CAMERA_CHECKLIST.md` (trạng thái), `docs/R3_LIVE_AR_CHECKLIST.md` (kết quả 14/14), `results/SUMMARY.md` (trạng thái, mẫu số), `README.md`, `docs/FINAL_REPORT.md` (mới).
+
+### Kiểm thử và hygiene
+- Python: `pytest -q` → 85 passed. Frontend: `npm test` → 34 passed. `npm run lint` exit 0. `npm run build` OK.
+- Quét hostname tunnel (cả hai URL đã dùng) và mẫu secret/token/private key trên mọi file theo dõi và mới: không có kết quả.
+- Không có `.mp4`, `node_modules`, `.venv`, `.env`, model weights trong repo. Cache `results/tracking/_cache/` và `server/data/` đã gitignore.
+
+### Chưa làm (có chủ đích, theo phạm vi đóng băng)
+- Clip video thật ≥3 (T5), accuracy video thật, jitter camera thật, các hạng mục hoãn liệt kê trong `docs/LIMITATIONS.md`.

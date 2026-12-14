@@ -33,3 +33,32 @@ Thời gian ước tính: 20–30 phút. Cần: một thiết bị có camera sa
 ## Điều không được kết luận từ checklist này
 - Đây là kiểm thử vận hành trên một thiết bị, không phải đo accuracy. Không ghi "tracking accuracy" từ các quan sát này.
 - Không tuyên bố "nhận dạng thời gian thực": OCR chạy theo chu kỳ, không trên mọi khung.
+
+---
+
+## Kết quả R3 — Human Reviewer (HUMAN_VERIFIED_PASS, 14/14)
+
+**Loại bằng chứng: xác nhận của Human Reviewer (human attestation).** Agent **không** thực hiện kiểm thử trình duyệt hoặc camera vật lý cho các mục này. Không có ảnh/video được lưu trong repo cho R3.
+
+Môi trường được báo cáo: ThinkPad L14 Gen 6 · Windows 11 26H2 · Microsoft Edge 159.0.4402.55 · Integrated Camera 1920×1080 · frontend localhost · backend GPU thật (PaddleOCR trên Kaggle Tesla T4).
+
+| # | Mục | Kết quả |
+|---|---|---|
+| 1 | Chế độ Live AR | PASS |
+| 2 | Preview liên tục trong lúc OCR chạy | PASS |
+| 3 | OCR ban đầu và căn polygon | PASS |
+| 4 | Theo dõi tịnh tiến | PASS |
+| 5 | Theo dõi xoay vừa phải | PASS |
+| 6 | Theo dõi thay đổi tỷ lệ | PASS |
+| 7 | Neo chữ và phiên âm | PASS |
+| 8 | Phát hiện mất theo dõi | PASS |
+| 9 | Tái bắt mục tiêu | PASS |
+| 10 | Ổn định theo thời gian | PASS |
+| 11 | Viewport dọc | PASS |
+| 12 | Gương camera | PASS (xem ghi chú) |
+| 13 | Hồi quy chế độ snapshot | PASS |
+| 14 | Dừng camera | PASS |
+
+**Ghi chú đối chiếu (cần Human Reviewer xác nhận, không sửa kết luận):** mã Live AR hiện yêu cầu camera sau (`environment`) và không lật hình trong chế độ này. Mục 12 "gương camera" có thể đề cập đến chế độ snapshot với camera trước. Người review cần xác nhận mục 12 áp dụng cho chế độ nào.
+
+Đây không phải đo accuracy hay FPS trình duyệt. Số liệu 14/14 không thay thế bằng chứng hình ảnh hay video; hạn chế này được ghi trong `docs/LIMITATIONS.md`.

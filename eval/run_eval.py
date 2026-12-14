@@ -140,7 +140,7 @@ def render_md(result):
     table("Theo trạng thái nhãn", result["summary"]["by_label_status"])
     table("Theo điều kiện", result["summary"]["by_condition"])
     L += ["`phien_am_coverage` là tỷ lệ chữ Hán tra được trong bảng phiên âm, **không phải độ chính xác**. "
-          "`before_reversal_raw`: CER nếu ghép chuỗi các khung chưa đảo trong khung (phân tích tác động sắp thứ tự).", ""]
+          "`before_reversal_raw`: CER khi KHÔNG áp dụng bước đảo chuỗi trong từng khung ngang chữ Hán (thứ tự khung vẫn theo thuật toán sắp thứ tự). Đây không phải đo toàn bộ thuật toán sắp thứ tự đọc.", ""]
     if result["problems"]:
         L += ["## Vấn đề ghi nhận (không bị bỏ qua)", ""] + [f"- {p}" for p in result["problems"]] + [""]
     return "\n".join(L)

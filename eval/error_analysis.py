@@ -85,8 +85,9 @@ def render(a, result):
          f"Trạng thái: **{result['status']}** (nhãn UNVERIFIED nên đây chỉ là phân tích tham khảo).", "",
          f"Ảnh: {a['n']} · ký tự GT: {ref} · thao tác sửa: {edits} (thay thế {t['sub']}, chèn {t['ins']}, xóa {t['del']}) · "
          f"CER raw ≈ {100 * edits / max(ref, 1):.2f}%", "",
-         "Chèn nhiều = dự đoán thừa ký tự (ví dụ khung/nhiễu, tách sai dòng); xóa nhiều = bỏ sót chữ (phát hiện thiếu).", ""]
-    o += ["## Cặp nhầm lẫn phổ biến (GT → dự đoán)", "", "| GT | dự đoán | số lần |", "|---|---|---|"]
+         f"Tỷ lệ thao tác: thay thế {100 * t['sub'] / max(edits, 1):.1f}% · xóa {100 * t['del'] / max(edits, 1):.1f}% · chèn {100 * t['ins'] / max(edits, 1):.1f}%.",
+         "Thay thế (ký tự GT bị đọc thành ký tự khác) là nhóm lớn nhất. Xóa (ký tự GT không có trong dự đoán) có thể do bỏ sót khi phát hiện hoặc khi nhận dạng; số liệu này không tách được hai nguyên nhân. Chèn (ký tự thừa) có thể do khung nhiễu hoặc tách dòng sai.", ""]
+    o += ["## Cặp nhầm lẫn phổ biến (GT → dự đoán; chỉ thao tác thay thế)", "", "| GT | dự đoán | số lần |", "|---|---|---|"]
     o += [f"| {g} | {p} | {c} |" for (g, p), c in a["confusions"].most_common(25)]
     o += ["", "## Ảnh có CER cao nhất", "", "| CER ảnh | ảnh | điều kiện | sub | ins | del |", "|---|---|---|---|---|---|"]
     o += [f"| {100 * c:.1f}% | {img} | {cond} | {ops['sub']} | {ops['ins']} | {ops['del']} |"
@@ -98,8 +99,8 @@ def render(a, result):
     else:
         o += ["Không có ảnh nào lệch số dòng (hoặc không cung cấp --labels)."]
     o += ["", "## Tác động của chuẩn hóa", "",
-          "Chênh lệch raw − nfkc_ws_han_s2t cho biết phần lỗi do **khác dạng chữ giản/phồn** (model trả chữ giản, GT giữ phồn). "
-          "Đây là lỗi quy ước ký tự, không phải lỗi nhận dạng hình ảnh hoàn toàn; báo cáo riêng.", ""]
+          "Chênh lệch raw − nfkc_ws_han_s2t gộp **nhiều phép chuẩn hóa** (NFKC, bỏ khoảng trắng, chỉ giữ chữ Hán, giản→phồn). "
+          "Số liệu này không tách riêng được phần giản/phồn; không diễn giải chênh lệch là lỗi giản/phồn thuần túy.", ""]
     return "\n".join(o) + "\n"
 
 

@@ -1,45 +1,59 @@
-# DEMO_RUNBOOK
+# DEMO_RUNBOOK — quy trình trình diễn (bản cuối, 14/12/2026)
 
-Cập nhật 14/12/2026 sau R1 (GPU Kaggle) và R2 (xác nhận của Human Reviewer). Trạng thái: GPU **VERIFIED**; camera **HUMAN_VERIFIED_PASS** (không có ảnh/video lưu trong repo).
+Mục tiêu: trình diễn ổn định trên GPU thật, với phương án dự phòng rõ ràng. FakeBackend chỉ dùng để minh họa giao diện, luôn gắn nhãn MOCK và không được trình bày là bằng chứng OCR.
 
-## A. Trước buổi demo
-1. Chạy GPU runtime (Kaggle đã dùng: 2 × Tesla T4, Accelerator GPU + Internet bật). Chạy `server/colab_launcher.ipynb` từ trên xuống theo [`R1_GPU_CHECKLIST.md`](R1_GPU_CHECKLIST.md).
-2. Kiểm tra cell 8 báo `VERIFIED_GPU_INFERENCE`; `/info` báo `device_label: GPU`, `mock: false`.
-3. Lấy URL tunnel từ cell cloudflared. **URL đổi theo mỗi phiên**; không ghi vào tài liệu hoặc commit. Trong R1 đã gặp HTTP 429 khi tạo Quick Tunnel; nếu gặp lại, chờ rồi chạy lại cell tunnel.
-4. Trên máy demo: `cd web && npm run dev`, mở `http://localhost:5173` (camera chỉ hoạt động trên `localhost` hoặc HTTPS). Nhập URL tunnel, bấm **Kiểm tra server**. Dòng thông tin phải hiện `GPU` và không có nhãn MOCK.
-5. Chuẩn bị ảnh dự phòng (tải ảnh lên) và phương án CPU (mục C).
+## 0. Trước buổi trình diễn (30 phút)
+- Kaggle: notebook `server/colab_launcher.ipynb` đã chạy, Accelerator GPU và Internet bật. Kiểm cell 8 (`VERIFIED_GPU_INFERENCE`) và cell 10 (`device_label: GPU`).
+- Ghi lại URL tunnel mới khi chạy. **URL đổi theo mỗi phiên**, không ghi vào tài liệu hoặc commit. Gửi qua kênh riêng nếu cần.
+- Máy trình diễn: Windows, Edge hoặc Chrome, camera tích hợp, `localhost`.
+- Chuẩn bị sẵn: một hoành phi hoặc ảnh in chữ Hán lớn; ảnh dự phòng `data/nom/hoanh_phi/tnvnpf-hp-001.jpg` (tải lên).
 
-## B. Trình tự demo camera snapshot AR
-1. **Bật camera** → cấp quyền → xem trước.
-2. Hướng vào hoành phi hoặc ảnh có chữ Hán → **Chụp và nhận dạng**. Ảnh chụp được đóng băng; polygon, chữ và phiên âm vẽ trên đúng ảnh đó.
-3. Nói rõ: đây là **snapshot AR**. OCR diễn ra sau khi chụp; không theo dõi liên tục.
-4. **Xóa kết quả** hoặc **Chụp tiếp** để chụp khung mới.
-5. Có thể cho xem các số: `server_ms` (server), `request_total_ms` (tổng phía client), `client_overhead_ms` (phần ngoài server, không phải độ trễ mạng riêng). Coverage phiên âm là tỷ lệ tra được, không phải độ chính xác.
-6. Dự phòng trong buổi demo: **Tải ảnh lên** (ảnh hoành phi trong `data/nom/hoanh_phi/`) hoặc (di động) **Chụp bằng ứng dụng camera**.
+## 1. Khởi động backend GPU
+Không khởi động lại Kaggle nếu đang chạy. Nếu phải chạy lại: chạy `colab_launcher.ipynb` từ đầu; cell tunnel in URL mới.
 
-Số để nói (từ `results/SUMMARY.md`, không phải benchmark chính thức toàn bộ): thời gian server median ≈ 75 ms (cạnh 480) đến ≈ 218 ms (cạnh 1280); tổng phía client median ≈ 0,74–1,63 s qua URL công khai. Không nói số CER như kết quả đã xác nhận (nhãn UNVERIFIED).
+## 2. Khởi động frontend cục bộ
+```bash
+cd web
+npm install        # chỉ lần đầu
+npm run dev -- --host 127.0.0.1 --port 5173
+```
+Mở `http://localhost:5173`.
 
-## C. Dự phòng
+## 3. Kết nối GPU
+Dán URL tunnel vào ô URL, bấm **Kiểm tra server**. Dòng thông tin phải hiện `backend paddle · thiết bị GPU (gpu:0) · Tesla T4` và **không có** nhãn MOCK. Nếu không, dừng và dùng mục 7.
+
+## 4. Tải ảnh lên (OCR ảnh tĩnh)
+Chọn ảnh hoành phi, bấm **Nhận dạng**. Trình bày: văn bản, phiên âm, tỷ lệ tra được phiên âm, và các thời gian `server_ms`, `request_total_ms`.
+
+## 5. Chế độ Chụp ảnh (snapshot)
+Chọn **Chụp ảnh (ổn định)**, bấm **Bật camera**, cấp quyền. Chụp khung hình bằng **Chụp và nhận dạng**. Khung được đóng băng, polygon và chữ hiển thị trên đúng khung đó. Bấm **Xóa kết quả** rồi chụp tiếp để cho thấy có thể lặp lại.
+
+## 6. Chế độ Live AR (thử nghiệm)
+1. Chọn **Live AR (thử nghiệm)** ở thanh chế độ (camera snapshot được tắt tự động).
+2. Bấm **Bật Live AR**, cấp quyền camera. Preview chạy liên tục.
+3. Hướng camera vào chữ, giữ đứng yên 2–3 giây để có kết quả đầu tiên. Polygon và nhãn xuất hiện.
+4. **Theo dõi:** di chuyển camera chậm sang trái/phải, xoay nhẹ, tiến/lùi. Polygon bám theo chữ.
+5. **Mất và tái bắt:** che camera bằng tay vài giây. HUD chuyển sang "mất theo dõi – đang nhận dạng lại". Bỏ tay ra; polygon trở lại sau vài khung và chu kỳ OCR.
+6. **Văn bản và phiên âm:** chỉ ra nhãn chữ và phiên âm gắn với vùng chữ khi camera di chuyển.
+7. Nói rõ: đây là **theo dõi cục bộ** giữa các lần OCR theo chu kỳ 2 giây. Không phải nhận dạng thời gian thực trên mọi khung.
+8. Bấm **Tắt Live AR**. Đèn camera tắt.
+
+## 7. Quay lại chế độ Chụp ảnh
+Bấm **Chụp ảnh (ổn định)** rồi chụp một khung để chứng minh chế độ snapshot vẫn hoạt động (đã kiểm ở R2).
+
+## 8. Phương án dự phòng
 | Tình huống | Xử lý |
 |---|---|
-| GPU runtime bị ngắt | Chạy lại từ cell 1; nếu chưa xong thì dùng ảnh tĩnh và nói rõ là ảnh đã có kết quả |
-| Tunnel chết / URL đổi | Chạy lại cell tunnel, nhập URL mới; giao diện báo lỗi rõ ràng |
-| Camera bị chặn | Kiểm HTTPS/localhost, quyền trình duyệt, camera đang bận; chuyển sang upload |
-| Backend HTTP 500 / hết bộ nhớ GPU | Giảm "Cạnh dài tối đa" xuống 640 hoặc 960; xem log `uvicorn.log` |
-| CPU fallback (chỉ khi GPU không dùng được) | Đặt `DEVICE = "cpu"` ở cell 1 và chạy từ cell 8. Ghi nhãn **CPU_FALLBACK**; chậm hơn nhiều; không gộp số với GPU |
-| Không có mạng | FakeBackend local (`NOMAR_OCR_BACKEND=fake`), gắn nhãn **MOCK**, chỉ để minh họa luồng |
+| Tunnel không khả dụng hoặc HTTP 530/502 | Chạy lại cell tunnel trên Kaggle, nhập URL mới. Nếu Kaggle không khả dụng: dùng ảnh đã chụp sẵn từ `docs/img/camera_gpu_landscape.png` và `results/evidence/` làm minh họa; nói rõ đó là artifact đã lưu |
+| Camera không mở | Dùng **Tải ảnh lên** với ảnh hoành phi; hoặc trình diễn từ `docs/img/` |
+| Backend trả lỗi 500 / hết bộ nhớ GPU | Giảm **Cạnh dài tối đa** xuống 640 hoặc 960 |
+| Live AR không bám | Chuyển về Chụp ảnh; trình bày snapshot và giải thích giới hạn trong `docs/LIMITATIONS.md` |
+| GPU hoàn toàn không dùng được | Trình bày bằng artifact đã lưu (`docs/img/`, `results/`). **Không** chuyển sang CPU rồi nói là GPU. CPU chỉ được dùng khi chủ động đặt `NOMAR_DEVICE=cpu`, và phải gắn nhãn `CPU_FALLBACK` |
+| Cần minh họa giao diện không có GPU | FakeBackend (`NOMAR_OCR_BACKEND=fake`), trình bày kèm nhãn **MOCK**. Không dùng như bằng chứng OCR |
 
-## D. Không làm
-- Không dùng FakeBackend hoặc CPU để nói "đã chạy GPU".
-- Không gọi snapshot là real-time.
-- Không đưa số không có trong `results/SUMMARY.md`.
-- Không đưa ra số tăng tốc GPU so với CPU (chưa có đối chứng).
-- Không commit URL tunnel, `.env`, video.
-
-## E. Live AR (thử nghiệm, P1)
-1. Chuẩn bị như mục A (backend GPU, URL tạm, kiểm tra server dòng `GPU`).
-2. Bấm **Live AR (thử nghiệm)** ở thanh chế độ; **Bật Live AR** và cấp quyền camera.
-3. Giữ camera đứng yên 2–3 giây để có kết quả đầu tiên; sau đó di chuyển chậm để cho thấy polygon bám chữ.
-4. Che camera vài giây để minh họa mất theo dõi và tái bắt (HUD "mất theo dõi – đang nhận dạng lại").
-5. Nói rõ: đây là theo dõi cục bộ giữa các lần OCR theo chu kỳ, không phải nhận dạng thời gian thực. Số liệu đánh giá theo dõi là tổng hợp, không phải hiện trường.
-6. Dự phòng: quay về **Chụp ảnh (ổn định)** để demo snapshot đã đóng gate P0.
+## 9. Không làm
+- Không trình bày FakeBackend hoặc CPU như GPU.
+- Không gọi chế độ snapshot hoặc Live AR là nhận dạng thời gian thực.
+- Không đưa ra số không có trong `results/SUMMARY.md`.
+- Không đưa ra số tăng tốc so với CPU.
+- Không ghi, chụp màn hình hay chia sẻ URL tunnel công khai.

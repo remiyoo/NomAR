@@ -4,9 +4,10 @@ Trạng thái: **UNVERIFIED** (nhãn UNVERIFIED nên đây chỉ là phân tích
 
 Ảnh: 13 · ký tự GT: 51 · thao tác sửa: 30 (thay thế 14, chèn 13, xóa 3) · CER raw ≈ 58.82%
 
-Chèn nhiều = dự đoán thừa ký tự (ví dụ khung/nhiễu, tách sai dòng); xóa nhiều = bỏ sót chữ (phát hiện thiếu).
+Tỷ lệ thao tác: thay thế 46.7% · xóa 10.0% · chèn 43.3%.
+Thay thế (ký tự GT bị đọc thành ký tự khác) là nhóm lớn nhất. Xóa (ký tự GT không có trong dự đoán) có thể do bỏ sót khi phát hiện hoặc khi nhận dạng; số liệu này không tách được hai nguyên nhân. Chèn (ký tự thừa) có thể do khung nhiễu hoặc tách dòng sai.
 
-## Cặp nhầm lẫn phổ biến (GT → dự đoán)
+## Cặp nhầm lẫn phổ biến (GT → dự đoán; chỉ thao tác thay thế)
 
 | GT | dự đoán | số lần |
 |---|---|---|
@@ -45,5 +46,5 @@ Không có ảnh nào lệch số dòng (hoặc không cung cấp --labels).
 
 ## Tác động của chuẩn hóa
 
-Chênh lệch raw − nfkc_ws_han_s2t cho biết phần lỗi do **khác dạng chữ giản/phồn** (model trả chữ giản, GT giữ phồn). Đây là lỗi quy ước ký tự, không phải lỗi nhận dạng hình ảnh hoàn toàn; báo cáo riêng.
+Chênh lệch raw − nfkc_ws_han_s2t gộp **nhiều phép chuẩn hóa** (NFKC, bỏ khoảng trắng, chỉ giữ chữ Hán, giản→phồn). Số liệu này không tách riêng được phần giản/phồn; không diễn giải chênh lệch là lỗi giản/phồn thuần túy.
 

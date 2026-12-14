@@ -97,9 +97,9 @@ export class LiveController {
   // Lớp phủ hiện tại: mỗi track được đưa về khung hiện tại.
   overlay() {
     if (!this.started) return []
-    return this.tracks.map((t) => {
-      const Ct = this.hist.get(t.frameNo)
-      const T = Ct ? compose(this.C, invert(Ct)) : IDENTITY
+    // Track thiếu khung neo trong lịch sử không được vẽ (tránh tọa độ cũ tuyệt đối bị coi là hiện tại).
+    return this.tracks.filter((t) => this.hist.has(t.frameNo)).map((t) => {
+      const T = compose(this.C, invert(this.hist.get(t.frameNo)))
       return { id: t.id, points: applyPoly(T, t.points), text: t.text, phien_am: t.phien_am, votes: t.votes.get(t.text) || 0 }
     })
   }
@@ -107,6 +107,8 @@ export class LiveController {
   _prune() {
     const cutoff = this.frameNo - this.opts.historySize
     for (const k of this.hist.keys()) if (k < cutoff) this.hist.delete(k)
+    // Track neo ở khung đã bị cắt khỏi lịch sử không còn bù được: gỡ bỏ.
+    this.tracks = this.tracks.filter((t) => t.frameNo >= cutoff)
   }
 
   // Gọi ngay trước khi gửi khung hiện tại đi OCR. Trả về id yêu cầu.
@@ -143,7 +145,7 @@ export class LiveController {
     // Ghép với track cũ (đều đang ở hệ tọa độ khung hiện tại sau khi áp dụng biến đổi hiển thị).
     const current = this.tracks.map((t) => {
       const Ct = this.hist.get(t.frameNo)
-      return { t, pts: Ct ? applyPoly(compose(Cnow, invert(Ct)), t.points) : t.points }
+      return { t, pts: Ct ? applyPoly(compose(Cnow, invert(Ct)), t.points) : null }
     })
     const used = new Set()
     const matched = []
@@ -153,7 +155,7 @@ export class LiveController {
       let best = -1
       let bestIou = 0
       current.forEach((c, i) => {
-        if (used.has(i)) return
+        if (used.has(i) || !c.pts) return
         const iou = bboxIou(db, bboxOf(c.pts))
         if (iou > bestIou) { bestIou = iou; best = i }
       })
