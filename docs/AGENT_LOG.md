@@ -79,3 +79,95 @@ Mỗi mục theo mẫu trong `AGENTS.md` mục 12. Agent: GitHub Copilot (đơn 
 - Runtime: server fake (:8000) và Vite (:5173) trả HTTP 200. Công cụ tự động hóa trình duyệt bị treo/bị người dùng ngắt ở phiên trước → **bỏ phương pháp này**, không có ảnh chụp/kết quả UI nào được ghi nhận. Không bịa kết quả runtime.
 - Limitations: chưa kiểm overlay ở 2 tỷ lệ, chưa kiểm camera/mirror/orientation trên thiết bị thật; điện thoại qua `http://IP-LAN` bị chặn camera (cần HTTPS).
 - Commit: xem mục checkpoint bên dưới.
+
+---
+
+## Checkpoint commit (14/12/2026)
+
+- Commit `07a09d1f91de402859907a3d094c55f65578d039` trên `demo`, đã push `origin/demo` theo ủy quyền của người dùng (chỉ `demo`, không merge `main`). Gồm server/, launcher, web/, docs/ (đến T3). `AGENTS.md`, `plan.md` chưa được thêm vào Git.
+- Rà trước commit: không secret/URL tunnel thật (chỉ placeholder `xxxx.trycloudflare.com`), không file >40 KB, không thay đổi `data/`, `.venv*`/`node_modules`/`server/data` bị gitignore. Kiểm: pytest 57 pass, npm test 20 pass, lint sạch.
+
+---
+
+## T4 — Bộ đánh giá `eval/` (14/12/2026)
+
+- Status: code **DONE**; chạy với FakeBackend = **MOCK**; chưa có kết quả PaddleBackend (**NOT_RUN**, cần backend thật/R1).
+- Files mới: `eval/{__init__,normalize,cer,labels,client,run_eval}.py`, `eval/data_templates/labels.template.csv`, `eval/requirements.txt`, `eval/tests/{test_cer_normalize,test_labels,test_run_eval}.py`; sửa `pytest.ini` (thêm `eval/tests`).
+- Hỗ trợ: `Label.txt` thật (đường dẫn + JSON `transcription/points/difficult`; biến thể `synths/` dùng GT của ảnh gốc, cùng `group`), CSV chuẩn theo template (VERIFIED chỉ giữ khi có `nguon_dap_an` và `nguoi_kiem`, nếu không hạ UNVERIFIED và ghi vào problems), adapter `data/nom/label.csv` (luôn UNVERIFIED). Lỗi nhãn/ảnh thiếu/ lỗi API được ghi vào `problems` + `error` từng dòng, không bỏ qua. Kiểm tra rò rỉ split theo group.
+- CER: raw là metric chính (không chuẩn hóa); cấu hình phụ riêng `nfkc_ws`, `nfkc_ws_han`, `nfkc_ws_han_s2t`; micro CER; GT rỗng ghi trong `eval/cer.py`; thêm `before_reversal_raw` để phân tích tác động sắp thứ tự. Báo theo `condition` và theo trạng thái nhãn. Header: SHA, dirty, thời điểm, `/info`, cấu hình chuẩn hóa, số ảnh, split.
+- Commands: `pytest -q` → 82 passed (toàn repo, gồm 19 test eval). Chạy thật `python -m eval.run_eval --api http://localhost:8000 --labels data/test-set/Label.txt --include-synths --tag mock` trên FakeBackend: 90 ảnh (15 gốc + 75 biến thể), 0 lỗi, 0 vấn đề, status `MOCK`, 13374 ký tự GT; CER 100% là **vô nghĩa** (FakeBackend trả văn bản cố định). File kết quả đã xóa để không lưu số MOCK trong `results/`.
+- Quan sát: `data/test-set` có đúng 1 chú thích `difficult: true`; mặc định tính cả khung difficult (`--exclude-difficult` để loại).
+- Limitations: toàn bộ nhãn `test-set` và `data/nom/label.csv` là `UNVERIFIED`; chưa có bộ ảnh thực địa có nhãn VERIFIED (cần nguồn đáp án + người kiểm, R3). Con số CER 27,52% lịch sử chưa tái lập (khác phương pháp: notebook cắt dòng theo GT; `run_eval` chạy toàn ảnh qua API).
+- Commit: sau checkpoint `07a09d1f`, chưa commit.
+
+---
+
+## T6 — GPU latency benchmark `eval/latency_sweep.py` (14/12/2026)
+
+- Status: script **DONE** (kiểm bằng MOCK); số đo GPU **NOT_RUN / BLOCKED (R1)**.
+- Files mới: `eval/latency_sweep.py`, `eval/stats.py`, `eval/tests/test_latency_sweep.py`.
+- Quy tắc: cạnh dài 480/640/800/1024/1280; warm-up 2 lượt mỗi kích thước (lưu trong JSON, loại khỏi thống kê); ≥5 lượt hợp lệ (script từ chối chạy ít hơn); p95 chỉ khi ≥20 lượt (nearest-rank); median/min/max cho `server_ms`, `inference_ms`, `request_total_ms`, `client_overhead_ms` (không gọi là network); cold start lấy từ `/info` (`init_ms`, `first_inference_ms`); trạng thái theo `/info` (MOCK/GPU/CPU_FALLBACK/UNVERIFIED), mỗi cấu hình một file riêng.
+- Lưu ý: ảnh nguồn trong repo đều nhỏ (≤ 860 px); các kích thước lớn hơn nguồn được phóng to và gắn `upscaled=true` (đo chi phí theo kích thước đầu vào, không thêm thông tin). Muốn số có ý nghĩa nên dùng ảnh nguồn ≥1280 px.
+- Chưa tìm thấy `measure_latency.py` (chỉ có `do_latency` trong notebook) nên không "đưa vào eval/".
+- Lệnh chạy khi có GPU (agent chuẩn bị cho R1): `python -m eval.latency_sweep --api <URL> --image "web/src/assets/hoành phi test.jpg" --runs 20 --out results/` và `python -m eval.run_eval --api <URL> --labels data/test-set/Label.txt --include-synths --out results/`.
+- Commit: chưa commit.
+
+---
+
+## T7 / T8 / T9 — SUMMARY, tài liệu, slide (14/12/2026)
+
+- Status: tài liệu **DONE**; nội dung chỉ phản ánh bằng chứng hiện có. M2 (camera), GPU, CER thật vẫn **NOT_RUN/BLOCKED** → MVP gate **chưa đạt**.
+- Files mới/sửa: `results/SUMMARY.md` (T7), `README.md` (quickstart + Mermaid), `docs/{METRICS,LIMITATIONS,DEMO_RUNBOOK,slides_outline,QA}.md`, `server/requirements-dev.txt` (thêm `eval/requirements.txt`). Không tạo `Makefile` (không cần thiết trên Windows/Colab).
+- SUMMARY: mọi số kèm phạm vi/trạng thái/nguồn; số lịch sử (263,44 ms; 9,4 s; 18,6 s/19,6 s; CER 27,52%) ghi rõ là lịch sử, chưa tái lập; quan sát CPU local ≈7 s ghi là `CPU_FALLBACK`, không phải benchmark; bảng "số nào nói ở đâu".
+- Lệnh: `pytest -q` → 82 passed; `npm test` → 20 pass; `pip install --dry-run -r server/requirements-dev.txt` → OK. Rà secret/URL tunnel trong file mới: không có (ngoài placeholder). Đã tắt server fake (:8000) và Vite (:5173) do phiên này mở.
+- Việc chưa làm, cần người phụ trách: R1 (chạy launcher GPU → rồi `eval.latency_sweep` và `eval.run_eval` trên backend thật, cập nhật SUMMARY), R2 (camera thật, ảnh bằng chứng vào `docs/img/`), R3 (nhãn), R4 (duyệt). Chưa chạy UI trong trình duyệt (công cụ tự động hóa bị ngắt ở phiên trước).
+- Commit: T4–T9 chưa commit/push (ủy quyền push chỉ áp dụng cho commit `07a09d1f`).
+
+---
+
+## Phiên 14/12/2026 (UTC) — Xác minh R1 (GPU), chạy T4/T6 trên GPU, R2 và gate
+
+- Người thực hiện: agent (GitHub Copilot / Claude Code); R1 và R2 do Human Reviewer thực hiện.
+- Không khởi động lại, cài lại hay tắt runtime Kaggle. Không dùng công cụ tự động trình duyệt (đã bỏ từ phiên trước).
+
+### R1 — GPU (PASS, có giới hạn)
+- Bằng chứng: `results/evidence/r1_kaggle_tesla_t4_20261214/` (từ `nomar_evidence.zip`). Chi tiết và tiêu chí: `docs/R1_VERIFICATION.md`.
+- Git SHA `07a09d1f` khớp commit đã push. Tesla T4 ×2, driver 580.178.04, CUDA 13.0; paddlepaddle-gpu 3.3.1, paddleocr 3.8.0.
+- Kiểm live (qua URL tạm, không ghi vào file): `GET /health` 200 `{"ok":true,"backend":"paddle"}`; `GET /info` khớp bằng chứng (`mock: false`, `actual_device: gpu:0`, `device_label: GPU`); `POST /ocr` ảnh `tnvnpf-hp-001.jpg` → text `神巨测`, score 0,8748 (khớp bằng chứng), `mock: false`.
+- Giới hạn: log nvidia-smi trong lúc suy luận không được lưu; xác minh thiết bị dựa trên bộ nhớ GPU/PID; `/info` không có git SHA; phiên là Kaggle.
+
+### R2 — Human Reviewer (HUMAN_VERIFIED_PASS)
+- 28/28 kiểm tra do Human Reviewer thực hiện ngày 14/12/2026 trên web local nối backend GPU. Bằng chứng là **xác nhận của người** (human attestation); không có ảnh/video thu thập; agent không tự kiểm trình duyệt hay camera.
+- Chi tiết và giới hạn: `docs/R2_CAMERA_CHECKLIST.md` (mục "Kết quả R2"). Số tay 811/777/1100/900/800 ms ghi là sơ bộ, không phải benchmark.
+
+### T4 — Đánh giá OCR trên GPU (UNVERIFIED, tham khảo)
+- Lệnh (URL tạm truyền qua tham số, không lưu): `python -m eval.run_eval --api <URL> --labels data/test-set/Label.txt --images data/test-set --include-synths --tag gpu_testset --out results/eval_gpu`
+  - Kết quả: 90 ảnh, 0 lỗi API, raw CER 33,07%, nfkc_ws_han_s2t 30,28%, status UNVERIFIED. File: `results/eval_gpu/eval_gpu_testset_20261214T104704.{md,json,csv}`.
+- `--format nom_csv --labels data/nom/label.csv --images .` → 13 ảnh hoành phi, raw CER 58,82%. File: `results/eval_gpu/eval_gpu_hoanh_phi_20261214T104726.*`.
+- Smoke trước khi chạy đủ: `results/eval_smoke/` (3 bản ghi).
+- Dự đoán không nhãn: `python -m eval.predict_unlabeled --api <URL> --images data/test-set/real-images --out results/eval_gpu` → 10 ảnh, 0 lỗi, không có CER. File: `results/eval_gpu/unlabeled_predictions_20261214T104753.*`.
+- Phân tích lỗi: `python -m eval.error_analysis <json> --labels ...` → `*_errors.md`. Kết quả chính: xóa 1 833 / thay thế 2 429 / chèn 161 (tổng 4 423 thao tác sửa).
+- Không chỉnh sửa dữ liệu nguồn, không sửa `data/`, không sửa lịch sử. Không tái lập 27,52%.
+
+### T6 — Benchmark GPU (số chính thức, cấu hình GPU)
+- Lệnh: `python -m eval.latency_sweep --api <URL> --image data/nom/hoanh_phi/tnvnpf-ct-004.jpg --warmup 2 --runs 20 --tag gpu --out results/bench_gpu`. 5 cỡ, mỗi cỡ 2 warm-up + 20 lượt đo, tuần tự. Kết quả: 0 vấn đề.
+- File: `results/bench_gpu/latency_gpu_20261214T105025.{md,json}`. Bảng trong `results/SUMMARY.md` mục 2.1.
+- Chỉnh sửa script trong lúc làm: (a) lưu từng kích thước ra file partial để không mất dữ liệu nếu runtime ngắt; (b) thêm `mean` (trước đó thiếu) và tính lại thống kê từ từng lượt đo của lần chạy đã có (không gửi request mới).
+- Ảnh cỡ 1024 và 1280 được phóng to từ nguồn 1000 px (ghi `upscaled: true`).
+
+### Bằng chứng overlay phía server (không phải camera)
+- `results/evidence/overlay_server_render/`: hai ảnh PIL vẽ polygon GPU thật lên ảnh gốc. Kiểm tra hợp đồng tọa độ, không phải kiểm trình duyệt.
+
+### Kiểm tra và bảo mật
+- Quét theo hostname tunnel cụ thể trên mọi file theo dõi và file mới (trừ `data/`): không có kết quả. Chỉ còn placeholder `xxxx.trycloudflare.com`.
+- Không có `.mp4`, `node_modules`, `.venv`, model weights trong repo. `results/` ~1,2 MB.
+- `npm audit`: 2 cảnh báo (cross-spawn critical, minimatch low) ở công cụ dev; đã áp dụng `npm audit fix` không phá vỡ. Kết quả: **0 vulnerabilities**; lint (exit 0), build, 20 test frontend vẫn xanh. Không dùng `--force`.
+- `pip-audit`: chưa chạy.
+
+### Tests
+- `python -m pytest -q` → **85 passed** (server 57 + eval 28; gồm test mới cho `error_analysis`).
+- `npm test` → 20 passed; `npm run lint` exit 0; `npm run build` OK.
+
+### Gate
+- MVP gate **chưa đạt** (M2 thiếu bằng chứng hình ảnh/video lưu trong repo, và chưa ghi nhận kiểm hai tỷ lệ viewport). Chi tiết: `docs/MVP_GATE.md`.
+- Chưa bắt đầu P1 (T5, S1, Kim Hán Nôm, tinh chỉnh). Không fine-tune.

@@ -1,0 +1,62 @@
+{
+ "api_version": "1",
+ "backend": "paddle",
+ "mock": false,
+ "requested_device": "gpu:0",
+ "actual_device": "gpu:0",
+ "device_label": "GPU",
+ "device_evidence": {
+  "paddle_default_device": "gpu:0",
+  "compiled_with_cuda": true,
+  "nvidia_smi_own_process_mib": 392,
+  "gpu_used_mib_before_init": 3,
+  "gpu_used_mib_after_inference": 395,
+  "gpu_used_delta_mib": 392,
+  "actual_device": "gpu:0"
+ },
+ "gpu_name": "Tesla T4",
+ "nvidia_driver": "580.178.04",
+ "cuda_runtime": "13.0",
+ "cudnn": "9.13.0",
+ "paddle_compiled_with_cuda": true,
+ "paddle_version": "3.3.1",
+ "paddleocr_version": "3.8.0",
+ "python_version": "3.13.16",
+ "models": {
+  "detection": "PP-OCRv5_server_det",
+  "recognition": "PP-OCRv5_server_rec"
+ },
+ "options": {
+  "text_detection_model_name": "PP-OCRv5_server_det",
+  "text_recognition_model_name": "PP-OCRv5_server_rec",
+  "use_doc_orientation_classify": false,
+  "use_doc_unwarping": false,
+  "use_textline_orientation": false
+ },
+ "enable_mkldnn": null,
+ "init_ms": 3319,
+ "first_inference_ms": 688,
+ "phien_am": {
+  "entries": 8307,
+  "overrides": 1,
+  "opencc_s2t": true,
+  "dictionary": {
+   "source": "Unicode Unihan Database, field kVietnamese (Unihan_Readings.txt)",
+   "url": "https://www.unicode.org/Public/UCD/latest/ucd/Unihan.zip",
+   "unihan_date": "2026-07-31 00:00:00 GMT [KL]",
+   "unicode_version": "18.0.0",
+   "entries": 8306,
+   "entries_with_multiple_readings": 138,
+   "policy": "first reading only",
+   "loaded": true,
+   "path": "/kaggle/working/NomAR/server/data/unihan_vi.json"
+  }
+ },
+ "limits": {
+  "max_upload_bytes": 10485760,
+  "max_pixels": 40000000
+ },
+ "cors_origins": [
+  "*"
+ ]
+}

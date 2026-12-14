@@ -1,4 +1,5 @@
-# Phụ thuộc để chạy test (pytest -q server/tests): offline, không cần Paddle/GPU.
+# Phụ thuộc để chạy test (pytest -q): offline, không cần Paddle/GPU.
 -r requirements.txt
+-r ../eval/requirements.txt
 pytest>=8
 httpx>=0.27

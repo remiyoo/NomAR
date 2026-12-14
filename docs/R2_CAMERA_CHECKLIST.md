@@ -33,3 +33,31 @@ Trạng thái hiện tại: **camera thật `NOT_RUN`**. Code T3 đã build/lint
 - Không cần/ không đưa URL tunnel vào ảnh hoặc file lưu trong repo.
 
 Chỉ khi các bước 1–6 PASS trên thiết bị thật thì M2 mới được ghi `VERIFIED`. Camera giả của trình duyệt tự động không thay thế bước này.
+
+---
+
+## Kết quả R2 — Human Reviewer (14/12/2026)
+
+**Trạng thái: `HUMAN_VERIFIED_PASS`**
+**Loại bằng chứng: xác nhận của Human Reviewer (human attestation).** Agent **không** tự thực hiện kiểm thử trình duyệt hay camera vật lý; agent không có bằng chứng trực tiếp (ảnh/video) cho các bước này.
+
+| Nhóm kiểm | Kết quả |
+|---|---|
+| Kết nối server GPU | 4/4 |
+| OCR ảnh tĩnh (upload) | 6/6 |
+| Camera vật lý và camera snapshot AR | 9/9 |
+| Tính năng frontend bổ sung | 6/6 |
+| Xử lý lỗi | 3/3 |
+| **Tổng** | **28/28** |
+
+Nội dung đã được Human Reviewer xác nhận: bật camera, xem trước, chụp khung hình, khung hình được đóng băng, overlay OCR hiển thị trên khung đã chụp, chụp lặp lại, tắt camera.
+
+Backend trong phiên kiểm: remote GPU (Kaggle, Tesla T4), chạy PaddleBackend, không MOCK. Xem `docs/R1_VERIFICATION.md`.
+
+### Giới hạn bắt buộc phải giữ
+- **Không có ảnh chụp màn hình hay video nào được thu thập.** Tiêu chí T3 "Xong khi" và gate MVP yêu cầu bằng chứng hình ảnh lưu trong repo (`docs/img/` hoặc `results/evidence/`). Hạng mục này **chưa đạt** về mặt hình thức; xem `docs/MVP_GATE.md`.
+- Không ghi nhận riêng việc kiểm **hai tỷ lệ khung hình/viewport** và **camera trước/mirror** trong 28 mục đã báo cáo; cần Human Reviewer xác nhận riêng nếu gate yêu cầu.
+- Nền tảng cụ thể (thiết bị, hệ điều hành, trình duyệt, phiên bản) **chưa được ghi trong bản báo cáo này**; cần bổ sung.
+
+### Độ trễ do Human Reviewer đo tay (sơ bộ, KHÔNG phải benchmark chính thức)
+Các giá trị nhập tay (ms): 811, 777, 1100, 900, 800. Trung bình 877,6 · median 811 · min 777 · max 1100. Số này không đến từ script, không có cỡ ảnh/số lượt chuẩn, và không được trộn vào T6. Số benchmark chính thức là `results/bench_gpu/`.

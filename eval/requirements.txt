@@ -1,0 +1,4 @@
+# Phụ thuộc để chạy eval (python -m eval.run_eval / eval.latency_sweep). Cần thêm server/requirements.txt nếu chạy test.
+requests>=2.31
+pillow>=10.1
+opencc-python-reimplemented>=0.1.7
