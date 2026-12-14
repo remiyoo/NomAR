@@ -6,13 +6,13 @@ Mọi số bên dưới đều có file nguồn trong repo. **Số không có d�
 Trạng thái: `VERIFIED` (chạy thật, có bằng chứng) · `UNVERIFIED` (nhãn chưa được xác nhận) · `HUMAN_VERIFIED_PASS` (xác nhận của người, không phải agent) · `MOCK` · `CPU_FALLBACK` · `NOT_RUN` · `BLOCKED`.
 
 ## 1. Trạng thái tiêu chí
-Xem chi tiết: [`docs/MVP_GATE.md`](../docs/MVP_GATE.md). **MVP gate chưa đạt** (M2 thiếu bằng chứng hình ảnh lưu trong repo).
+Xem chi tiết: [`docs/MVP_GATE.md`](../docs/MVP_GATE.md). **P0 snapshot gate đóng** (xem `docs/MVP_GATE.md`); nhóm sửa lỗi A/B/C chưa xác nhận được.
 
 | Mã | Trạng thái |
 |---|---|
 | M1 server + GPU | VERIFIED (R1) |
-| M2 web camera AR snapshot | HUMAN_VERIFIED_PASS 28/28; PARTIAL (thiếu bằng chứng hình ảnh trong repo) |
-| M3 video/tracking | NOT_RUN (P1, hoãn) |
+| M2 web camera AR snapshot | PASS: HUMAN_VERIFIED_PASS 28/28 + ảnh GPU trong `docs/img/` (hai bố cục viewport) |
+| M3 video/tracking | NOT_RUN (clip thật); theo dõi Live AR đo trên chuỗi tổng hợp (mục 7) |
 | M4 eval + latency GPU | VERIFIED (số đo thật, nhãn UNVERIFIED) |
 | M5 SUMMARY | file này |
 | M6 tài liệu | VERIFIED (viết xong; số khớp file này) |
@@ -121,3 +121,28 @@ Windows, Intel không NVIDIA, paddlepaddle 3.3.1 CPU, ảnh 442×694, 2 lượt:
 | p95 | chỉ khi n ≥ 20 (đã đủ) | p95 từ n < 20 |
 | Phiên âm 86% | "tỷ lệ tra được" | "độ chính xác phiên âm" |
 | Tăng tốc GPU | cần đối chứng CPU cùng môi trường (chưa có) | bất kỳ con số tăng tốc nào |
+
+## 7. Live AR — theo dõi cục bộ (P1, T5) — MEASURED_SYNTHETIC
+
+Nguồn: `results/tracking/eval_tracking_2026-12-14T1219.{md,json}`; cấu hình `results/tracking/config.json`; chuỗi từ ảnh thật `tnvnpf-ct-004.jpg` (cache tái tạo bằng `python -m eval.tracking_prepare`). Lệnh: `cd web && node scripts/eval_tracking.mjs`.
+
+**Phạm vi:** 300 khung, 15 khung/giây, 480×270, chuyển động mượt đã biết (tịnh tiến, xoay nhỏ, phóng nhẹ). Ground truth biến đổi chính xác; hình chữ nhật tham chiếu chú thích thủ công (không từ OCR). Bộ phát hiện giả lập có trễ 6 khung, khóa mỗi 30 khung. Đây là đánh giá thuật toán, **không** phải kết quả hiện trường hay trên camera.
+
+| Biến thể | khung có kết quả | center err TB (px) | p95 (px) | IoU≥0,5 (trên 300 khung) |
+|---|---|---|---|---|
+| snapshot_static (baseline, không theo dõi) | 294/300 | 38,5 | 68,5 | 240/300 (80,0%) |
+| live_no_comp (theo dõi, không bù trễ) | 277/300 | 11,9 | 19,7 | 277/300 (92,3%) |
+| live_full (theo dõi + bù trễ) | 277/300 | **0,04** | 0,09 | 277/300 (92,3%) |
+
+Với bộ phát hiện nhiễu ±3 px: live_full center err TB **0,95 px**, p95 1,93 px.
+
+| Chỉ số | Giá trị | Ghi chú |
+|---|---|---|
+| Mất theo dõi (đoạn nhiễu 9 khung) | 10 lần | chuỗi khởi động lại; kết quả OCR cũ bị loại |
+| Từ cuối đoạn mất đến kết quả mới hiển thị | live 7 khung · snapshot 28 khung | ≈ 467 ms so với ≈ 1,87 s ở 15 fps |
+| Độ nhất quán tracker–detector (`tracking_detector_iou`) | 0,999 (chính xác) · 0,952 (nhiễu 3 px) | độ nhất quán, không phải accuracy |
+| Thời gian mỗi khung theo dõi | TB 8,7 ms, p95 13,1 ms | Node, CPU; không phải trình duyệt |
+| Jitter trên cảnh tĩnh + nhiễu cảm biến ±3 mức xám | 0,001 px | chỉ của thuật toán; **không** phải jitter camera thật |
+| Hợp nhất văn bản, OCR trả sai 30% | 100% khung đúng (bỏ phiếu) · 67,9% (kết quả mới nhất) | dữ liệu giả lập, tất định |
+
+Ý nghĩa: bù trễ là phần đóng góp lớn nhất (≈ 11,9 px → 0,04 px trong điều kiện lý tưởng). Các con số này chỉ đúng với chuyển động đã mô phỏng; chưa đo trên camera cầm tay thật (xem R3 và `docs/LIVE_AR_GATE.md`).

@@ -35,3 +35,11 @@ Số để nói (từ `results/SUMMARY.md`, không phải benchmark chính thứ
 - Không đưa số không có trong `results/SUMMARY.md`.
 - Không đưa ra số tăng tốc GPU so với CPU (chưa có đối chứng).
 - Không commit URL tunnel, `.env`, video.
+
+## E. Live AR (thử nghiệm, P1)
+1. Chuẩn bị như mục A (backend GPU, URL tạm, kiểm tra server dòng `GPU`).
+2. Bấm **Live AR (thử nghiệm)** ở thanh chế độ; **Bật Live AR** và cấp quyền camera.
+3. Giữ camera đứng yên 2–3 giây để có kết quả đầu tiên; sau đó di chuyển chậm để cho thấy polygon bám chữ.
+4. Che camera vài giây để minh họa mất theo dõi và tái bắt (HUD "mất theo dõi – đang nhận dạng lại").
+5. Nói rõ: đây là theo dõi cục bộ giữa các lần OCR theo chu kỳ, không phải nhận dạng thời gian thực. Số liệu đánh giá theo dõi là tổng hợp, không phải hiện trường.
+6. Dự phòng: quay về **Chụp ảnh (ổn định)** để demo snapshot đã đóng gate P0.

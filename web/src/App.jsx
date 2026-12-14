@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import './App.css'
 import ResultView from './ResultView.jsx'
+import LiveAR from './LiveAR.jsx'
 import { HUONG_OPTIONS, fetchJson, normalizeBase, postFrame } from './lib/api.js'
 import {
   cameraSupport, captureFrame, explainCameraError, frameFromFile, startStream, stopStream,
@@ -19,6 +20,7 @@ function makeFrame(cap, source, id) {
 
 export default function App() {
   const [apiUrl, setApiUrl] = useState(DEFAULT_API)
+  const [mode, setMode] = useState('snapshot')   // 'snapshot' (ổn định, baseline) | 'live' (P1 thử nghiệm)
   const [serverInfo, setServerInfo] = useState(null)
   const [huong, setHuong] = useState('phai_sang_trai')
   const [maxSide, setMaxSide] = useState(1280)
@@ -230,9 +232,36 @@ export default function App() {
   const data = shown?.data
   const mock = data?.mock ?? serverInfo?.mock
 
+  // Chuyển chế độ: tắt camera snapshot trước khi sang Live AR (mỗi chế độ giữ camera riêng).
+  function switchMode(next) {
+    if (next === 'live') stopCamera()
+    setMode(next)
+  }
+
+  const modeSwitch = (
+    <div className="row wrap" data-testid="mode-switch">
+      <button className={mode === 'snapshot' ? 'primary' : ''} onClick={() => switchMode('snapshot')}>Chụp ảnh (ổn định)</button>
+      <button className={mode === 'live' ? 'primary' : ''} onClick={() => switchMode('live')} data-testid="mode-live">Live AR (thử nghiệm)</button>
+    </div>
+  )
+
+  if (mode === 'live') {
+    return (
+      <div className="app">
+        <h2>NomAR — AR Hán–Nôm (Live AR, thử nghiệm)</h2>
+        {modeSwitch}
+        <div className="row">
+          <input className="grow" placeholder="URL server" value={apiUrl} onChange={(e) => setApiUrl(e.target.value)} data-testid="api-url-live" />
+        </div>
+        <LiveAR base={base} huong={huong} />
+      </div>
+    )
+  }
+
   return (
     <div className="app">
       <h2>NomAR — AR Hán–Nôm (camera snapshot)</h2>
+      {modeSwitch}
       <p className="hint">Chụp một khung hình → OCR → kết quả được vẽ lên <b>đúng khung hình đã chụp</b>. Không phải theo dõi thời gian thực.</p>
 
       <div className="row">

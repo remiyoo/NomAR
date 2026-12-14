@@ -1,0 +1,54 @@
+{
+ "description": "Cấu hình thí nghiệm theo dõi tổng hợp trên ảnh thật. Hình chữ nhật tham chiếu do người chú thích thủ công trên ảnh (KHÔNG lấy từ OCR).",
+ "texture": "ct004_gray.u8 (cache không commit)",
+ "reference_rect_texture_px": [
+  [
+   345,
+   225
+  ],
+  [
+   650,
+   225
+  ],
+  [
+   650,
+   345
+  ],
+  [
+   345,
+   345
+  ]
+ ],
+ "frame_size": [
+  480,
+  270
+ ],
+ "fps": 15,
+ "frames": 300,
+ "keyframe_every": 30,
+ "detector_latency_frames": 6,
+ "detector_noise_px": [
+  0.0,
+  3.0
+ ],
+ "loss_segment": [
+  150,
+  158
+ ],
+ "motion": {
+  "tx": [
+   257,
+   50,
+   120
+  ],
+  "ty": [
+   198,
+   25,
+   180
+  ],
+  "angle_rad_amp": 0.04,
+  "angle_period": 150,
+  "scale_amp": 0.08,
+  "scale_period": 180
+ }
+}

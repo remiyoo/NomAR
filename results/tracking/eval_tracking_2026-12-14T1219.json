@@ -1,0 +1,175 @@
+{
+ "status": "SYNTHETIC",
+ "description": "Theo dõi trên chuỗi biến đổi đã biết từ ảnh thật (hoành phi, ct-004). Ground truth chính xác; bộ phát hiện giả lập (ground truth ± nhiễu). Không phải đánh giá hiện trường.",
+ "config": {
+  "description": "Cấu hình thí nghiệm theo dõi tổng hợp trên ảnh thật. Hình chữ nhật tham chiếu do người chú thích thủ công trên ảnh (KHÔNG lấy từ OCR).",
+  "texture": "ct004_gray.u8 (cache không commit)",
+  "reference_rect_texture_px": [
+   [
+    345,
+    225
+   ],
+   [
+    650,
+    225
+   ],
+   [
+    650,
+    345
+   ],
+   [
+    345,
+    345
+   ]
+  ],
+  "frame_size": [
+   480,
+   270
+  ],
+  "fps": 15,
+  "frames": 300,
+  "keyframe_every": 30,
+  "detector_latency_frames": 6,
+  "detector_noise_px": [
+   0,
+   3
+  ],
+  "loss_segment": [
+   150,
+   158
+  ],
+  "motion": {
+   "tx": [
+    257,
+    50,
+    120
+   ],
+   "ty": [
+    198,
+    25,
+    180
+   ],
+   "angle_rad_amp": 0.04,
+   "angle_period": 150,
+   "scale_amp": 0.08,
+   "scale_period": 180
+  }
+ },
+ "frames": 300,
+ "latency_frames": 6,
+ "keyframe_every": 30,
+ "results": {
+  "detector_exact": {
+   "snapshot_static": {
+    "frames": 300,
+    "frames_with_result": 294,
+    "coverage": 0.98,
+    "center_err_mean_px": 38.465,
+    "center_err_p95_px": 68.464,
+    "iou_mean": 0.629,
+    "frames_iou_ge_0_5": 240,
+    "frac_iou_ge_0_5": 0.8
+   },
+   "live_no_comp": {
+    "frames": 300,
+    "frames_with_result": 277,
+    "coverage": 0.9233333333333333,
+    "center_err_mean_px": 11.851,
+    "center_err_p95_px": 19.681,
+    "iou_mean": 0.797,
+    "frames_iou_ge_0_5": 277,
+    "frac_iou_ge_0_5": 0.923,
+    "stale_frames_mean": 6,
+    "lost_events": 10
+   },
+   "live_full": {
+    "frames": 300,
+    "frames_with_result": 277,
+    "coverage": 0.9233333333333333,
+    "center_err_mean_px": 0.037,
+    "center_err_p95_px": 0.088,
+    "iou_mean": 0.923,
+    "frames_iou_ge_0_5": 277,
+    "frac_iou_ge_0_5": 0.923,
+    "stale_frames_mean": 6,
+    "lost_events": 10,
+    "accepted_results": 10,
+    "discarded_results": 9,
+    "tracking_detector_iou_mean": 0.999,
+    "frame_ms_mean": 8.725,
+    "frame_ms_p95": 13.128,
+    "frames_state": {
+     "tracking": 230,
+     "tracking_pending": 60,
+     "lost": 10
+    }
+   }
+  },
+  "detector_noise_3px": {
+   "snapshot_static": {
+    "frames": 300,
+    "frames_with_result": 294,
+    "coverage": 0.98,
+    "center_err_mean_px": 38.423,
+    "center_err_p95_px": 67.956,
+    "iou_mean": 0.629,
+    "frames_iou_ge_0_5": 240,
+    "frac_iou_ge_0_5": 0.8
+   },
+   "live_no_comp": {
+    "frames": 300,
+    "frames_with_result": 277,
+    "coverage": 0.9233333333333333,
+    "center_err_mean_px": 11.997,
+    "center_err_p95_px": 19.152,
+    "iou_mean": 0.791,
+    "frames_iou_ge_0_5": 277,
+    "frac_iou_ge_0_5": 0.923,
+    "stale_frames_mean": 6,
+    "lost_events": 10
+   },
+   "live_full": {
+    "frames": 300,
+    "frames_with_result": 277,
+    "coverage": 0.9233333333333333,
+    "center_err_mean_px": 0.947,
+    "center_err_p95_px": 1.934,
+    "iou_mean": 0.895,
+    "frames_iou_ge_0_5": 277,
+    "frac_iou_ge_0_5": 0.923,
+    "stale_frames_mean": 6,
+    "lost_events": 10,
+    "accepted_results": 10,
+    "discarded_results": 9,
+    "tracking_detector_iou_mean": 0.952,
+    "frame_ms_mean": 8.29,
+    "frame_ms_p95": 12.192,
+    "frames_state": {
+     "tracking": 230,
+     "tracking_pending": 60,
+     "lost": 10
+    }
+   }
+  },
+  "loss_recovery": {
+   "live_full_frames_to_fresh_result": 7,
+   "snapshot_static_frames_to_fresh_result": 28,
+   "note": "số khung từ khi đoạn mất theo dõi kết thúc đến khi kết quả mới được HIỂN THỊ (khung khóa + độ trễ bộ phát hiện − cuối đoạn mất); null = không có"
+  },
+  "static_jitter": {
+   "frames_with_overlay": 194,
+   "step_disp_norm_mean": 0.0000022550603290635167,
+   "jitter_std_norm": 0.0000012007661211715498,
+   "jitter_std_px": 0.001,
+   "noise_gray_levels": 3,
+   "unit": "px (đã chuyển từ chuẩn hóa theo đường chéo khung)"
+  },
+  "temporal_fusion": {
+   "ocr_text_corruption": 0.3,
+   "shown_text_accuracy_fused": 1,
+   "shown_text_accuracy_latest_result": 0.679,
+   "frames": 277,
+   "note": "Tỷ lệ khung hiển thị đúng chữ (TRUTH). Hợp nhất = văn bản đa số theo track; latest = văn bản của kết quả OCR mới nhất."
+  }
+ }
+}

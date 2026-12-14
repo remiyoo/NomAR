@@ -7,3 +7,6 @@ __pycache__/
 server/data/
 .venv*/
 .pytest_cache/
+
+# Cache dữ liệu thí nghiệm theo dõi (dẫn xuất từ ảnh nguồn, không commit)
+results/tracking/_cache/

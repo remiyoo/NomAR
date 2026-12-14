@@ -171,3 +171,49 @@ Mỗi mục theo mẫu trong `AGENTS.md` mục 12. Agent: GitHub Copilot (đơn 
 ### Gate
 - MVP gate **chưa đạt** (M2 thiếu bằng chứng hình ảnh/video lưu trong repo, và chưa ghi nhận kiểm hai tỷ lệ viewport). Chi tiết: `docs/MVP_GATE.md`.
 - Chưa bắt đầu P1 (T5, S1, Kim Hán Nôm, tinh chỉnh). Không fine-tune.
+
+---
+
+## Kiểm tra endpoint GPU mới (14/12/2026, UTC)
+
+- Endpoint tạm (URL không ghi trong tài liệu) do Human Reviewer cung cấp, chạy trên Kaggle Tesla T4 (runtime không bị khởi động lại hay tắt).
+- `GET /health`: HTTP 200, `{"ok": true, "backend": "paddle"}`.
+- `GET /info`: `backend: paddle`, `mock: false`, `requested_device: gpu:0`, `actual_device: gpu:0`, `device_label: GPU`, Tesla T4, driver 580.178.04, CUDA 13.0, paddle 3.3.1, paddleocr 3.8.0, PP-OCRv5 server det/rec. `device_evidence`: bộ nhớ GPU tăng 3 → 395 MiB.
+- `POST /ocr` (`tnvnpf-hp-001.jpg`): text `神巨测`, score 0,8748, `mock: false`, `inference_ms` 61,3.
+- Không có CPU fallback. Không chạy experiment mới trong bước này.
+
+---
+
+## Phiên 14/12/2026 (UTC, tiếp) — Đóng P0 snapshot, bảo toàn baseline, triển khai và đo Live AR (P1, T5)
+
+- Bảo toàn baseline: tag cục bộ `snapshot-baseline-v1` (không push). Chế độ Live AR là nhánh riêng trong `App.jsx` (`mode`); luồng snapshot không đổi.
+- **Ảnh bằng chứng** (`docs/img/`, đọc trực tiếp): `camera_gpu_landscape.png` và `camera_gpu_portrait.png` (GPU, Tesla T4, hai bố cục viewport, polygon khớp chữ); `fake_camera.png`, `fake_upload.png` (MOCK, chỉ kiểm giao diện). Ghi trong `docs/img/README.md`.
+- **Nhóm kiểm toán A/B/C**: **không tìm thấy định nghĩa** trong repo, plan, AGENTS, nhật ký hay tài liệu đã đọc. Không tự suy diễn; ghi là hạn chế mở của gate và cần người phụ trách cung cấp.
+- **Đóng P0 snapshot**: M2 PASS (xác nhận 28/28 + ảnh GPU); M1, M4–M7 PASS theo `docs/MVP_GATE.md`. Gate đóng với điều kiện ghi rõ mục A/B/C.
+
+### T5 — Live AR (P1), đã triển khai
+- `web/src/lib/tracker.js`: Lucas–Kanade pyramid (3 mức), đặc trưng Shi–Tomasi theo lưới, ước lượng similarity RANSAC + tinh chỉnh bình phương tối thiểu, theo dõi chuỗi tích lũy, phát hiện mất theo dõi (điểm ít, inlier thấp, bước phóng đại bất thường). Không phụ thuộc thư viện ngoài.
+- `web/src/lib/liveController.js`: một chuỗi theo dõi duy nhất; tối đa một yêu cầu OCR đang bay; bù trễ bằng `C_now ∘ C_send⁻¹`; mất theo dõi → khởi động lại chuỗi, loại kết quả cũ, tái bắt ngay; temporal fusion (ghép track theo IoU, bỏ phiếu văn bản); `onFailure` giải phóng slot khi lỗi mạng. Có công tắc `compensate` cho đối chứng ablation.
+- `web/src/LiveAR.jsx`: preview liên tục (rAF), theo dõi ở 640 px và 12 fps, gửi khóa OCR qua `postFrame` (timeout, lỗi rõ), overlay vẽ trên chính khung đang hiển thị, HUD (trạng thái, khoảng cách khóa, thời gian theo dõi, độ trễ OCR, số liệu chuỗi). Giải phóng camera khi tắt, rời chế độ, hoặc unmount.
+- `web/src/App.jsx`: thanh chế độ "Chụp ảnh (ổn định)" / "Live AR (thử nghiệm)"; chuyển sang Live tắt camera snapshot.
+- `web/scripts/eval_tracking.mjs` + `web/src/lib/synthetic.js` + `eval/tracking_prepare.py`: đánh giá trên chuỗi biến đổi đã biết từ ảnh thật `tnvnpf-ct-004.jpg`; cấu hình `results/tracking/config.json`; cache xám không commit (`results/tracking/_cache/`, đã gitignore).
+
+### Kiểm thử
+- Frontend: `node --test` trên `tracker.test.js` (7), `liveController.test.js` (6), và các test cũ (20) → **33 pass**.
+- Python: `pytest -q` → **85 pass** (không đổi).
+- `npm run lint` exit 0; `npm run build` OK.
+- Không chạy trình duyệt (không có phiên tự động hóa đáng tin cậy; không thử lại công cụ đã treo). Kiểm trên camera vật lý và trên GPU trong giao diện: **HUMAN_PENDING** (`docs/R3_LIVE_AR_CHECKLIST.md`).
+
+### Kết quả đánh giá (SYNTHETIC, `results/tracking/eval_tracking_2026-12-14T1219.*`)
+- center err TB: snapshot 38,5 px · live không bù 11,9 px · live đầy đủ 0,04 px (bộ phát hiện chính xác) / 0,95 px (nhiễu 3 px).
+- Khung IoU≥0,5 trên 300: snapshot 80,0% · live 92,3%.
+- Mất theo dõi (nhiễu 9 khung): 10 lần; hiển thị kết quả mới sau 7 khung (snapshot 28).
+- Jitter cảnh tĩnh + nhiễu ±3 mức xám: 0,001 px (chỉ thuật toán, không phải camera).
+- Hợp nhất văn bản với 30% OCR sai: 100% khung đúng (bỏ phiếu) so với 67,9% (kết quả mới nhất).
+- Thời gian mỗi khung theo dõi (Node): TB 8,7 ms, p95 13,1 ms.
+
+### Chưa làm / giới hạn
+- Clip video thật ≥3 clip và accuracy trên dữ liệu thật: **NOT_RUN** (L13, L14 trong `docs/LIVE_AR_GATE.md`).
+- Kiểm trên camera vật lý: **HUMAN_PENDING** (R3).
+- Trình duyệt chưa chạy; LiveAR chưa được kiểm mount trong môi trường trình duyệt.
+- Không push; commit cục bộ chỉ sau khi rà soát.

@@ -25,5 +25,15 @@ Thống kê báo cáo: `mean`, `p50` (= median), `min`, `max`, `p95` (nearest-ra
 
 Quy tắc: mỗi cấu hình một bảng riêng; warm-up ≥ 2 lượt/kích thước (lưu nhưng loại khỏi thống kê); ≥ 5 lượt hợp lệ; chỉ báo p95 khi ≥ 20 lượt; ít lượt thì báo median/min/max và từng lượt; không loại lượt chậm. GPU và CPU chỉ so sánh khi cùng máy/phiên bản/model/tiền xử lý/tập ảnh.
 
-## Tracking (P1, chưa thực hiện)
+## Tracking (P1 — xem mục Live AR bên dưới)
 `tracking_detector_iou` là độ nhất quán tracker–detector, **không** phải tracking accuracy. Jitter chỉ là độ rung khi camera đứng yên hoặc đã bù chuyển động. Không có ground-truth boxes thì không tuyên bố IoU tracking accuracy.
+
+## Theo dõi Live AR (P1 — định nghĩa đo trong `web/scripts/eval_tracking.mjs`)
+- **center err (px)**: khoảng cách giữa tâm polygon hiển thị và tâm ground truth tại cùng khung. Chỉ tính trên khung có kết quả.
+- **IoU bbox**: IoU của bao trục-song-song giữa polygon hiển thị và ground truth; khung không có kết quả tính là 0. Báo cáo "khung IoU≥0,5" trên **toàn bộ** khung.
+- **stale_frames**: số khung từ khung gửi OCR đến khi kết quả về. Được bù bằng biến đổi tích lũy từ khung gửi.
+- **recovery (khung)**: từ cuối đoạn mất theo dõi đến khi kết quả mới được hiển thị = khung khóa + độ trễ bộ phát hiện − cuối đoạn mất.
+- **tracking_detector_iou**: IoU bbox trung bình giữa track đang hiển thị và detection mới cùng hệ tọa độ. Đây là **độ nhất quán**, không phải accuracy.
+- **jitter**: độ lệch chuẩn dịch chuyển tâm giữa khung liên tiếp, chỉ diễn giải trên cảnh tĩnh. Kết quả 0,001 px chỉ phản ánh thuật toán với nhiễu giả lập.
+- **Hợp nhất văn bản**: tỷ lệ khung hiển thị đúng chữ (văn bản đa số theo track) so với văn bản kết quả mới nhất.
+- Mọi số theo dõi hiện là **SYNTHETIC** (ground truth biến đổi đã biết). Không được gọi là tracking accuracy trên video thật khi chưa có ground truth thật.

@@ -34,7 +34,9 @@ Chỉ chạy ở secure context (`localhost` hoặc HTTPS). Kiểm tra trên thi
 `python -m eval.run_eval --api URL --labels data/test-set/Label.txt --include-synths --out results/` và `python -m eval.latency_sweep --api URL --image <ảnh> --out results/`. Nhãn hiện có đều `UNVERIFIED`.
 
 ## Kết quả
-Tóm tắt có nguồn: [`results/SUMMARY.md`](results/SUMMARY.md). Trạng thái MVP gate: [`docs/MVP_GATE.md`](docs/MVP_GATE.md) (chưa đạt — thiếu bằng chứng hình ảnh camera trong repo).
+Tóm tắt có nguồn: [`results/SUMMARY.md`](results/SUMMARY.md). Trạng thái P0 snapshot gate: [`docs/MVP_GATE.md`](docs/MVP_GATE.md) (đóng; còn mở: xác nhận nhóm sửa lỗi A/B/C).
+
+**Live AR (thử nghiệm, P1):** theo dõi cục bộ giữa các lần OCR; chuỗi đánh giá tổng hợp trong [`results/tracking/`](results/tracking/); gate và checklist: [`docs/LIVE_AR_GATE.md`](docs/LIVE_AR_GATE.md), [`docs/R3_LIVE_AR_CHECKLIST.md`](docs/R3_LIVE_AR_CHECKLIST.md).
 
 ## Tài liệu
 [API](docs/API.md) · [Metric](docs/METRICS.md) · [Giới hạn](docs/LIMITATIONS.md) · [Demo runbook](docs/DEMO_RUNBOOK.md) · [Repo map](docs/REPO_MAP.md) · [Nhật ký](docs/AGENT_LOG.md) · [Trạng thái](docs/TASK_STATUS.md)

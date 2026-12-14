@@ -51,3 +51,22 @@ Cập nhật lần cuối: 14/12/2026 (phiên 15/12 UTC) · commit `07a09d1f` đ
 2. Sau đó: rà repo, commit cuối, chờ quyết định push (chưa được phép push commit mới).
 3. Ngày 17/12: chỉ sửa lỗi P0, đóng băng trước 18:00.
 P1 (T5, S1, Kim Hán Nôm, tinh chỉnh/rectification): chưa làm.
+
+## Checkpoint — 14/12/2026 (P0 đóng, P1 T5 triển khai)
+
+| Task | Mức | Trạng thái |
+|---|---|---|
+| P0 snapshot MVP gate | P0 | **ĐÓNG** theo `docs/MVP_GATE.md` (M2 PASS: 28/28 + ảnh GPU); còn mở: xác nhận nhóm sửa lỗi kiểm toán **A/B/C** (chưa có định nghĩa) |
+| Baseline snapshot | — | Giữ tag cục bộ `snapshot-baseline-v1` (không push) |
+| T5 Live AR — theo dõi cục bộ, bù trễ, mất/tái bắt, fusion | P1 | Triển khai + kiểm thử tự động (33 frontend, 85 Python); đánh giá tổng hợp (SYNTHETIC) trong `results/tracking/` |
+| T5 — đo trên camera vật lý + GPU | P1 | **HUMAN_PENDING** (R3, `docs/R3_LIVE_AR_CHECKLIST.md`) |
+| T5 — clip video thật ≥3 và accuracy trên dữ liệu thật (plan T5 "Xong khi") | P1 | **NOT_RUN** |
+| Temporal fusion | P1 | Triển khai + đo tổng hợp (100% vs 67,9% khung đúng ở OCR sai 30%) |
+| Jitter | P1 | Đo trên cảnh tĩnh + nhiễu giả lập (0,001 px); camera thật chưa đo |
+| S1, Kim Hán Nôm, fine-tune, rectification | P1 | Chưa làm |
+
+Việc cần người phụ trách:
+1. Cung cấp định nghĩa / danh sách nhóm sửa lỗi kiểm toán **A, B, C** (hiện không có trong repo).
+2. Human Reviewer chạy `docs/R3_LIVE_AR_CHECKLIST.md` trên thiết bị có camera sau và GPU; gửi ảnh nếu có.
+3. Quyết định về clip video thật (plan T5 yêu cầu ≥3) và có/không kiểm accuracy trên dữ liệu thật.
+4. Quyết định push: commit cục bộ mới **chưa** được push; chưa merge vào `main`.

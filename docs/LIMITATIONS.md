@@ -48,3 +48,13 @@ Nguồn Unihan `kVietnamese`, lấy âm đầu: có thể là âm thuần Việt
 - CORS mặc định `*` (API không dùng cookie). Nên siết khi triển khai thật.
 - Ảnh nguồn trong repo nhỏ (≤ 1000 px): cỡ 1024/1280 trong benchmark phóng to ảnh.
 - `npm audit`: đã xử lý bằng `npm audit fix` không phá vỡ (0 lỗ hổng sau sửa, lint/build/test vẫn xanh). `pip-audit` chưa chạy.
+
+## Live AR (P1, thử nghiệm)
+- Đây là **theo dõi cục bộ** giữa các lần OCR. OCR chạy theo chu kỳ (mặc định 2 giây), không trên mọi khung. Không được gọi là nhận dạng thời gian thực.
+- Đánh giá theo dõi chỉ trên chuỗi tổng hợp từ một ảnh thật, chuyển động mượt, bộ phát hiện giả lập (hoàn hảo hoặc nhiễu ±3 px). Chưa có clip camera thật nào; plan T5 yêu cầu ≥3 clip thật (NOT_RUN).
+- Jitter 0,001 px là của thuật toán với nhiễu giả lập; camera thật (phơi sáng, rolling shutter, autofocus) chưa được đo.
+- Theo dõi có thể mất khi chuyển động nhanh, mờ mạnh, ánh sáng thay đổi, hoặc che khuất; khi đó chuỗi khởi động lại và chờ OCR (≈ 7 khung ở đánh giá tổng hợp, cộng thời gian mạng).
+- Đối tượng phẳng và kết cấu đủ nhiều được ưu tiên; khung trơn (tường, nền một màu) có thể không đủ điểm đặc trưng và gây mất theo dõi.
+- Hợp nhất văn bản dùng bỏ phiếu đơn giản theo IoU; không phải mô hình thời gian đầy đủ. Lỗi OCR có hệ thống (ví dụ luôn sai một chữ) không được sửa bằng bỏ phiếu.
+- Mỗi khung trong trình duyệt phụ thuộc máy; số 8,7 ms là đo trên Node, không phải trình duyệt.
+- Camera sau được dùng ở chế độ Live AR; mirror và camera trước không được kiểm riêng cho Live AR.
