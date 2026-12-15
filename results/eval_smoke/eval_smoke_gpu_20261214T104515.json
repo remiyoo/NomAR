@@ -1,0 +1,355 @@
+{
+ "status": "UNVERIFIED",
+ "header": {
+  "timestamp_utc": "2026-12-14T10:45:15+00:00",
+  "git_sha": "07a09d1f91de402859907a3d094c55f65578d039",
+  "git_dirty": true,
+  "labels": "data/test-set/Label.txt",
+  "label_format": "label_txt",
+  "split": "test",
+  "n_images": 3,
+  "max_side": "original",
+  "huong": "phai_sang_trai",
+  "normalization_configs": {
+   "nfkc_ws": {
+    "nfkc": true,
+    "strip_ws": true
+   },
+   "nfkc_ws_han": {
+    "nfkc": true,
+    "strip_ws": true,
+    "han_only": true
+   },
+   "nfkc_ws_han_s2t": {
+    "nfkc": true,
+    "strip_ws": true,
+    "han_only": true,
+    "to_traditional": true
+   }
+  },
+  "info": {
+   "api_version": "1",
+   "backend": "paddle",
+   "mock": false,
+   "requested_device": "gpu:0",
+   "actual_device": "gpu:0",
+   "device_label": "GPU",
+   "device_evidence": {
+    "paddle_default_device": "gpu:0",
+    "compiled_with_cuda": true,
+    "nvidia_smi_own_process_mib": 392,
+    "gpu_used_mib_before_init": 3,
+    "gpu_used_mib_after_inference": 395,
+    "gpu_used_delta_mib": 392,
+    "actual_device": "gpu:0"
+   },
+   "gpu_name": "Tesla T4",
+   "nvidia_driver": "580.178.04",
+   "cuda_runtime": "13.0",
+   "cudnn": "9.13.0",
+   "paddle_compiled_with_cuda": true,
+   "paddle_version": "3.3.1",
+   "paddleocr_version": "3.8.0",
+   "python_version": "3.13.16",
+   "models": {
+    "detection": "PP-OCRv5_server_det",
+    "recognition": "PP-OCRv5_server_rec"
+   },
+   "options": {
+    "text_detection_model_name": "PP-OCRv5_server_det",
+    "text_recognition_model_name": "PP-OCRv5_server_rec",
+    "use_doc_orientation_classify": false,
+    "use_doc_unwarping": false,
+    "use_textline_orientation": false
+   },
+   "enable_mkldnn": null,
+   "init_ms": 3319,
+   "first_inference_ms": 688,
+   "phien_am": {
+    "entries": 8307,
+    "overrides": 1,
+    "opencc_s2t": true,
+    "dictionary": {
+     "source": "Unicode Unihan Database, field kVietnamese (Unihan_Readings.txt)",
+     "url": "https://www.unicode.org/Public/UCD/latest/ucd/Unihan.zip",
+     "unihan_date": "2026-07-31 00:00:00 GMT [KL]",
+     "unicode_version": "18.0.0",
+     "entries": 8306,
+     "entries_with_multiple_readings": 138,
+     "policy": "first reading only",
+     "loaded": true,
+     "path": "/kaggle/working/NomAR/server/data/unihan_vi.json"
+    }
+   },
+   "limits": {
+    "max_upload_bytes": 10485760,
+    "max_pixels": 40000000
+   },
+   "cors_origins": [
+    "*"
+   ]
+  }
+ },
+ "summary": {
+  "overall": {
+   "n_images": 3,
+   "n_errors": 0,
+   "raw": {
+    "n": 3,
+    "edits": 120,
+    "ref_chars": 489,
+    "cer": 0.24539877300613497
+   },
+   "before_reversal_raw": {
+    "n": 3,
+    "edits": 120,
+    "ref_chars": 489,
+    "cer": 0.24539877300613497
+   },
+   "nfkc_ws": {
+    "n": 3,
+    "edits": 120,
+    "ref_chars": 489,
+    "cer": 0.24539877300613497
+   },
+   "nfkc_ws_han": {
+    "n": 3,
+    "edits": 120,
+    "ref_chars": 489,
+    "cer": 0.24539877300613497
+   },
+   "nfkc_ws_han_s2t": {
+    "n": 3,
+    "edits": 108,
+    "ref_chars": 489,
+    "cer": 0.22085889570552147
+   },
+   "phien_am_coverage_mean": {
+    "n": 3,
+    "mean": 0.8684123438404897
+   }
+  },
+  "by_condition": {
+   "blur": {
+    "n_images": 1,
+    "n_errors": 0,
+    "raw": {
+     "n": 1,
+     "edits": 43,
+     "ref_chars": 163,
+     "cer": 0.26380368098159507
+    },
+    "before_reversal_raw": {
+     "n": 1,
+     "edits": 43,
+     "ref_chars": 163,
+     "cer": 0.26380368098159507
+    },
+    "nfkc_ws": {
+     "n": 1,
+     "edits": 43,
+     "ref_chars": 163,
+     "cer": 0.26380368098159507
+    },
+    "nfkc_ws_han": {
+     "n": 1,
+     "edits": 43,
+     "ref_chars": 163,
+     "cer": 0.26380368098159507
+    },
+    "nfkc_ws_han_s2t": {
+     "n": 1,
+     "edits": 37,
+     "ref_chars": 163,
+     "cer": 0.22699386503067484
+    },
+    "phien_am_coverage_mean": {
+     "n": 1,
+     "mean": 0.8758169934640523
+    }
+   },
+   "exposure": {
+    "n_images": 1,
+    "n_errors": 0,
+    "raw": {
+     "n": 1,
+     "edits": 37,
+     "ref_chars": 163,
+     "cer": 0.22699386503067484
+    },
+    "before_reversal_raw": {
+     "n": 1,
+     "edits": 37,
+     "ref_chars": 163,
+     "cer": 0.22699386503067484
+    },
+    "nfkc_ws": {
+     "n": 1,
+     "edits": 37,
+     "ref_chars": 163,
+     "cer": 0.22699386503067484
+    },
+    "nfkc_ws_han": {
+     "n": 1,
+     "edits": 37,
+     "ref_chars": 163,
+     "cer": 0.22699386503067484
+    },
+    "nfkc_ws_han_s2t": {
+     "n": 1,
+     "edits": 36,
+     "ref_chars": 163,
+     "cer": 0.22085889570552147
+    },
+    "phien_am_coverage_mean": {
+     "n": 1,
+     "mean": 0.8496732026143791
+    }
+   },
+   "original": {
+    "n_images": 1,
+    "n_errors": 0,
+    "raw": {
+     "n": 1,
+     "edits": 40,
+     "ref_chars": 163,
+     "cer": 0.24539877300613497
+    },
+    "before_reversal_raw": {
+     "n": 1,
+     "edits": 40,
+     "ref_chars": 163,
+     "cer": 0.24539877300613497
+    },
+    "nfkc_ws": {
+     "n": 1,
+     "edits": 40,
+     "ref_chars": 163,
+     "cer": 0.24539877300613497
+    },
+    "nfkc_ws_han": {
+     "n": 1,
+     "edits": 40,
+     "ref_chars": 163,
+     "cer": 0.24539877300613497
+    },
+    "nfkc_ws_han_s2t": {
+     "n": 1,
+     "edits": 35,
+     "ref_chars": 163,
+     "cer": 0.2147239263803681
+    },
+    "phien_am_coverage_mean": {
+     "n": 1,
+     "mean": 0.879746835443038
+    }
+   }
+  },
+  "by_label_status": {
+   "UNVERIFIED": {
+    "n_images": 3,
+    "n_errors": 0,
+    "raw": {
+     "n": 3,
+     "edits": 120,
+     "ref_chars": 489,
+     "cer": 0.24539877300613497
+    },
+    "before_reversal_raw": {
+     "n": 3,
+     "edits": 120,
+     "ref_chars": 489,
+     "cer": 0.24539877300613497
+    },
+    "nfkc_ws": {
+     "n": 3,
+     "edits": 120,
+     "ref_chars": 489,
+     "cer": 0.24539877300613497
+    },
+    "nfkc_ws_han": {
+     "n": 3,
+     "edits": 120,
+     "ref_chars": 489,
+     "cer": 0.24539877300613497
+    },
+    "nfkc_ws_han_s2t": {
+     "n": 3,
+     "edits": 108,
+     "ref_chars": 489,
+     "cer": 0.22085889570552147
+    },
+    "phien_am_coverage_mean": {
+     "n": 3,
+     "mean": 0.8684123438404897
+    }
+   }
+  }
+ },
+ "rows": [
+  {
+   "image": "DVSKTT_ban_thuc_XI_5a.jpg",
+   "condition": "original",
+   "group": "DVSKTT_ban_thuc_XI_5a",
+   "label_status": "UNVERIFIED",
+   "gt": "岝字官賜公奴私奴並免若御前武隊鉄突有一二三男止免一丁其軍民自三男以上亦免一丁餘並選取大司徒黎察以前違事䄇宏伯有可矜惜使少保黎國興編赦免舊官籍詔勑㫖各與本道行遣咱候欲復用之言官阮天錫裴擒虎等奏曰先帝有旨黎國噐䄇宏伯黎德轝等雖有才不可復用臣下有謀叛逆須告者不容彼告今若舉之是違先帝旨也且如宏伯等誰更用之遂却其名令補軍伍既而慮宏伯在",
+   "error": null,
+   "pred": "崇字官赐公奴私奴业光若御前武陈铁有一二三男止光一一其軍民自三男以上亦光一丁餘並选取大司徒黎察以前遣事程宏伯有可矜惜使少保黎國興教光官傳認肯各典本道行遣自候款復用之言官阮天锡裴擒虎等奏日先帝有肯黎國器程宏伯黎德举等维有才不可復用臣下有書叛逆须告者不容彼告若举之是进先帝首也且如宏伯等誰更用之還却其各令補軍伍既而应宏伯在",
+   "pred_before_reversal": "崇字官赐公奴私奴业光若御前武陈铁有一二三男止光一一其軍民自三男以上亦光一丁餘並选取大司徒黎察以前遣事程宏伯有可矜惜使少保黎國興教光官傳認肯各典本道行遣自候款復用之言官阮天锡裴擒虎等奏日先帝有肯黎國器程宏伯黎德举等维有才不可復用臣下有書叛逆须告者不容彼告若举之是进先帝首也且如宏伯等誰更用之還却其各令補軍伍既而应宏伯在",
+   "sent_size": null,
+   "image_width": 289,
+   "image_height": 429,
+   "phien_am_coverage": 0.879746835443038,
+   "server_ms": 268.2,
+   "inference_ms": 240.9,
+   "request_total_ms": 1334.8,
+   "client_overhead_ms": 1066.6,
+   "n_boxes": 9,
+   "mock": false,
+   "edit_raw": 40
+  },
+  {
+   "image": "DVSKTT_ban_thuc_XI_5a_blur.jpg",
+   "condition": "blur",
+   "group": "DVSKTT_ban_thuc_XI_5a",
+   "label_status": "UNVERIFIED",
+   "gt": "岝字官賜公奴私奴並免若御前武隊鉄突有一二三男止免一丁其軍民自三男以上亦免一丁餘並選取大司徒黎察以前違事䄇宏伯有可矜惜使少保黎國興編赦免舊官籍詔勑㫖各與本道行遣咱候欲復用之言官阮天錫裴擒虎等奏曰先帝有旨黎國噐䄇宏伯黎德轝等雖有才不可復用臣下有謀叛逆須告者不容彼告今若舉之是違先帝旨也且如宏伯等誰更用之遂却其名令補軍伍既而慮宏伯在",
+   "error": null,
+   "pred": "安字官赐公奴私奴业光若御前武陈铁有一二三男止光一其軍民自三男以上亦一丁餘並选取大司徒黎察以前遣事程宏伯有可惜使少保黎國興教光官傳肯各典本道行遗自猴款復用之言官阮天锡裴擒虎等奏日先帝有黎国器程宏伯黎德举等维有才不可復用臣下有書叛逆须告者不容彼告若举之是进先帝首也且如宏伯等誰更用之還却其各令補軍伍既而慮宏伯在",
+   "pred_before_reversal": "安字官赐公奴私奴业光若御前武陈铁有一二三男止光一其軍民自三男以上亦一丁餘並选取大司徒黎察以前遣事程宏伯有可惜使少保黎國興教光官傳肯各典本道行遗自猴款復用之言官阮天锡裴擒虎等奏日先帝有黎国器程宏伯黎德举等维有才不可復用臣下有書叛逆须告者不容彼告若举之是进先帝首也且如宏伯等誰更用之還却其各令補軍伍既而慮宏伯在",
+   "sent_size": null,
+   "image_width": 289,
+   "image_height": 429,
+   "phien_am_coverage": 0.8758169934640523,
+   "server_ms": 183.6,
+   "inference_ms": 180.3,
+   "request_total_ms": 756.7,
+   "client_overhead_ms": 573.1,
+   "n_boxes": 9,
+   "mock": false,
+   "edit_raw": 43
+  },
+  {
+   "image": "DVSKTT_ban_thuc_XI_5a_exposure.jpg",
+   "condition": "exposure",
+   "group": "DVSKTT_ban_thuc_XI_5a",
+   "label_status": "UNVERIFIED",
+   "gt": "岝字官賜公奴私奴並免若御前武隊鉄突有一二三男止免一丁其軍民自三男以上亦免一丁餘並選取大司徒黎察以前違事䄇宏伯有可矜惜使少保黎國興編赦免舊官籍詔勑㫖各與本道行遣咱候欲復用之言官阮天錫裴擒虎等奏曰先帝有旨黎國噐䄇宏伯黎德轝等雖有才不可復用臣下有謀叛逆須告者不容彼告今若舉之是違先帝旨也且如宏伯等誰更用之遂却其名令補軍伍既而慮宏伯在",
+   "error": null,
+   "pred": "农字官赐公奴私叔业兑若御前武陈铁有一二三男止光一一其軍民自三男以上亦光一丁餘並进取大司徒黎察以前事程宏伯有可矜惜使少保黎國興蔽兑官簿詔肯各典本道行遣咱猴欲復用之言官阮天裴擒虎等奏曰先帝有告黎國器程宏伯黎德舉等维有才不可復用臣下有講叛逆告者不容彼告今若奉之是先帝肯也且如宏伯等誰更用之却其各令補軍伍既而宏伯在",
+   "pred_before_reversal": "农字官赐公奴私叔业兑若御前武陈铁有一二三男止光一一其軍民自三男以上亦光一丁餘並进取大司徒黎察以前事程宏伯有可矜惜使少保黎國興蔽兑官簿詔肯各典本道行遣咱猴欲復用之言官阮天裴擒虎等奏曰先帝有告黎國器程宏伯黎德舉等维有才不可復用臣下有講叛逆告者不容彼告今若奉之是先帝肯也且如宏伯等誰更用之却其各令補軍伍既而宏伯在",
+   "sent_size": null,
+   "image_width": 289,
+   "image_height": 429,
+   "phien_am_coverage": 0.8496732026143791,
+   "server_ms": 185.9,
+   "inference_ms": 182.7,
+   "request_total_ms": 811.9,
+   "client_overhead_ms": 626.0,
+   "n_boxes": 9,
+   "mock": false,
+   "edit_raw": 37
+  }
+ ],
+ "problems": []
+}

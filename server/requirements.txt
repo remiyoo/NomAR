@@ -1,7 +1,10 @@
-fastapi
-uvicorn
-python-multipart
-requests
-pillow
-numpy
-paddleocr
+# Phụ thuộc của server (runtime). Dùng với Python 3.10+.
+# Không có paddlepaddle/paddleocr ở đây: wheel paddlepaddle(-gpu) phải chọn theo runtime thực tế
+# (CPU/GPU, CUDA, driver) — xem server/colab_launcher.ipynb. Không cài cả CPU lẫn GPU wheel vào một môi trường.
+# Phiên bản dưới đây là mức tối thiểu đã chạy trong test local (14/12/2026); chưa ghim chính xác.
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart>=0.0.9
+pillow>=10.1
+numpy>=1.26
+opencc-python-reimplemented>=0.1.7

@@ -1,0 +1,146 @@
+[
+ {
+  "boxes": [
+   {
+    "points": [
+     [
+      106.0,
+      51.0
+     ],
+     [
+      400.0,
+      58.0
+     ],
+     [
+      398.0,
+      142.0
+     ],
+     [
+      104.0,
+      135.0
+     ]
+    ],
+    "text": "测巨神",
+    "score": 0.8747808337211609,
+    "cx": 252.0,
+    "cy": 96.5,
+    "doc": false,
+    "la_han": true,
+    "doc_text": "神巨测",
+    "phien_am": "thần [?] trắc",
+    "phien_am_coverage": 0.6666666666666666
+   }
+  ],
+  "text": "神巨测",
+  "phien_am": "thần [?] trắc",
+  "phien_am_coverage": 0.6666666666666666,
+  "huong": "phai_sang_trai",
+  "image_width": 461,
+  "image_height": 164,
+  "coordinate_space": "pixels of the decoded, EXIF-corrected input image",
+  "latency_ms": 88,
+  "inference_ms": 87.5,
+  "server_ms": 110.5,
+  "time_unit": "ms",
+  "backend": "paddle",
+  "mock": false,
+  "request_total_ms": 116.1,
+  "client_overhead_ms": 5.6
+ },
+ {
+  "boxes": [
+   {
+    "points": [
+     [
+      106.0,
+      51.0
+     ],
+     [
+      400.0,
+      58.0
+     ],
+     [
+      398.0,
+      142.0
+     ],
+     [
+      104.0,
+      135.0
+     ]
+    ],
+    "text": "测巨神",
+    "score": 0.8747808337211609,
+    "cx": 252.0,
+    "cy": 96.5,
+    "doc": false,
+    "la_han": true,
+    "doc_text": "神巨测",
+    "phien_am": "thần [?] trắc",
+    "phien_am_coverage": 0.6666666666666666
+   }
+  ],
+  "text": "神巨测",
+  "phien_am": "thần [?] trắc",
+  "phien_am_coverage": 0.6666666666666666,
+  "huong": "phai_sang_trai",
+  "image_width": 461,
+  "image_height": 164,
+  "coordinate_space": "pixels of the decoded, EXIF-corrected input image",
+  "latency_ms": 56,
+  "inference_ms": 55.5,
+  "server_ms": 57.4,
+  "time_unit": "ms",
+  "backend": "paddle",
+  "mock": false,
+  "request_total_ms": 60.4,
+  "client_overhead_ms": 3.0
+ },
+ {
+  "boxes": [
+   {
+    "points": [
+     [
+      106.0,
+      51.0
+     ],
+     [
+      400.0,
+      58.0
+     ],
+     [
+      398.0,
+      142.0
+     ],
+     [
+      104.0,
+      135.0
+     ]
+    ],
+    "text": "测巨神",
+    "score": 0.8747808337211609,
+    "cx": 252.0,
+    "cy": 96.5,
+    "doc": false,
+    "la_han": true,
+    "doc_text": "神巨测",
+    "phien_am": "thần [?] trắc",
+    "phien_am_coverage": 0.6666666666666666
+   }
+  ],
+  "text": "神巨测",
+  "phien_am": "thần [?] trắc",
+  "phien_am_coverage": 0.6666666666666666,
+  "huong": "phai_sang_trai",
+  "image_width": 461,
+  "image_height": 164,
+  "coordinate_space": "pixels of the decoded, EXIF-corrected input image",
+  "latency_ms": 57,
+  "inference_ms": 56.6,
+  "server_ms": 58.4,
+  "time_unit": "ms",
+  "backend": "paddle",
+  "mock": false,
+  "request_total_ms": 61.2,
+  "client_overhead_ms": 2.8
+ }
+]

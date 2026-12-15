@@ -1,171 +1,393 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from 'react'
+import './App.css'
+import ResultView from './ResultView.jsx'
+import LiveAR from './LiveAR.jsx'
+import { HUONG_OPTIONS, fetchJson, normalizeBase, postFrame } from './lib/api.js'
+import {
+  cameraSupport, captureFrame, explainCameraError, frameFromFile, startStream, stopStream,
+} from './lib/camera.js'
 
-const MAX_SIDE = 1280; // thu nhỏ cạnh dài tối đa trước khi gửi
+// URL mặc định lấy từ biến môi trường build (không commit URL tunnel). Xem web/.env.example.
+const DEFAULT_API = import.meta.env.VITE_DEFAULT_API_URL ?? ''
+const MAX_SIDE_OPTIONS = [640, 960, 1280, 0] // 0 = giữ kích thước gốc
 
-function loadImage(file) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = reject;
-    img.src = URL.createObjectURL(file);
-  });
-}
-
-// Thu nhỏ ảnh; tọa độ khung server trả về sẽ tính theo ảnh đã thu nhỏ này
-async function shrink(file) {
-  const img = await loadImage(file);
-  const s = Math.min(1, MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
-  const w = Math.round(img.naturalWidth * s);
-  const h = Math.round(img.naturalHeight * s);
-  const c = document.createElement("canvas");
-  c.width = w;
-  c.height = h;
-  c.getContext("2d").drawImage(img, 0, 0, w, h);
-  const blob = await new Promise((res) => c.toBlob(res, "image/jpeg", 0.9));
-  return { blob, canvas: c, w, h };
+function makeFrame(cap, source, id) {
+  return {
+    id, source, url: URL.createObjectURL(cap.blob), blob: cap.blob, w: cap.w, h: cap.h,
+    sourceW: cap.sourceW, sourceH: cap.sourceH, takenAt: new Date(),
+  }
 }
 
 export default function App() {
-  const [apiUrl, setApiUrl] = useState("");
-  const [huong, setHuong] = useState("phai_sang_trai");
-  const [small, setSmall] = useState(null); // ảnh đã thu nhỏ
-  const [data, setData] = useState(null);
-  const [e2e, setE2e] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [msg, setMsg] = useState("");
-  const canvasRef = useRef(null);
+  const [apiUrl, setApiUrl] = useState(DEFAULT_API)
+  const [mode, setMode] = useState('snapshot')   // 'snapshot' (ổn định, baseline) | 'live' (P1 thử nghiệm)
+  const [serverInfo, setServerInfo] = useState(null)
+  const [huong, setHuong] = useState('phai_sang_trai')
+  const [maxSide, setMaxSide] = useState(1280)
+  const [facing, setFacing] = useState('environment')
+  const [cam, setCam] = useState({ state: 'off', message: '' })
+  const [permission, setPermission] = useState('không rõ')
+  const [frame, setFrame] = useState(null)
+  const [pendingFile, setPendingFile] = useState(null)
+  const [result, setResult] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [note, setNote] = useState('')
+  const [hideNonHan, setHideNonHan] = useState(false)
+  const [showLabels, setShowLabels] = useState(true)
+  const [showPinyin, setShowPinyin] = useState(true)
 
-  const base = () => apiUrl.trim().replace(/\/$/, "");
+  const videoRef = useRef(null)
+  const streamRef = useRef(null)
+  const busyRef = useRef(false)
+  const abortRef = useRef(null)
+  const seqRef = useRef(0)
+  const frameUrlRef = useRef(null)
 
-  function draw(src, boxes) {
-    const c = canvasRef.current;
-    const k = Math.min(1, 800 / src.width); // vừa màn hình
-    c.width = src.width * k;
-    c.height = src.height * k;
-    const ctx = c.getContext("2d");
-    ctx.drawImage(src, 0, 0, c.width, c.height);
-    ctx.lineWidth = 2;
-    ctx.font = '18px "PingFang SC","Songti SC","Noto Serif CJK SC",serif';
+  const base = normalizeBase(apiUrl)
+  const live = cam.state === 'live'
 
-    boxes.forEach((b, i) => {
-      ctx.strokeStyle = "#e11d48";
-      ctx.beginPath();
-      b.points.forEach(([x, y], j) =>
-        j ? ctx.lineTo(x * k, y * k) : ctx.moveTo(x * k, y * k)
-      );
-      ctx.closePath();
-      ctx.stroke();
-
-      const [x0, y0] = b.points[0];
-      const label = `${i + 1}. ${b.doc_text}${b.phien_am ? " – " + b.phien_am : ""}`;
-      const w = ctx.measureText(label).width + 8;
-      let ty = y0 * k - 24;
-      if (ty < 0) ty = y0 * k + 4; // sát mép trên thì đặt nhãn bên dưới
-      ctx.fillStyle = "rgba(0,0,0,0.75)";
-      ctx.fillRect(x0 * k, ty, w, 22);
-      ctx.fillStyle = "#fff";
-      ctx.fillText(label, x0 * k + 4, ty + 17);
-    });
-  }
-
-  async function onPick(e) {
-    const f = e.target.files[0];
-    if (!f) return;
-    setData(null);
-    setE2e(null);
-    setMsg("");
-    const s = await shrink(f);
-    setSmall(s);
-    draw(s.canvas, []);
-  }
-
-  async function checkHealth() {
-    setMsg("Đang kiểm tra...");
-    try {
-      const r = await fetch(`${base()}/health`);
-      const d = await r.json();
-      setMsg(d.ok ? "✅ Server sống" : "Server trả lời lạ: " + JSON.stringify(d));
-    } catch {
-      setMsg("❌ Không gọi được server. Kiểm tra URL tunnel (có thể đã đổi).");
+  // Giải phóng camera khi rời trang / unmount (MediaStreamTrack.stop()).
+  useEffect(() => {
+    const release = () => stopStream(streamRef.current)
+    window.addEventListener('pagehide', release)
+    return () => {
+      window.removeEventListener('pagehide', release)
+      release()
+      if (frameUrlRef.current) URL.revokeObjectURL(frameUrlRef.current)
     }
+  }, [])
+
+  // Trạng thái quyền camera (nếu trình duyệt hỗ trợ Permissions API cho 'camera').
+  useEffect(() => {
+    let status
+    const update = () => setPermission(status.state)
+    navigator.permissions?.query({ name: 'camera' }).then((s) => {
+      status = s
+      update()
+      s.onchange = update
+    }).catch(() => {})
+    return () => { if (status) status.onchange = null }
+  }, [])
+
+  function replaceFrame(next) {
+    if (frameUrlRef.current) URL.revokeObjectURL(frameUrlRef.current)
+    frameUrlRef.current = next ? next.url : null
+    setFrame(next)
+    setResult(null)
   }
 
-  async function run() {
-    if (!small || !apiUrl) {
-      setMsg("Cần nhập URL server và chọn ảnh");
-      return;
+  function stopCamera() {
+    stopStream(streamRef.current)
+    streamRef.current = null
+    if (videoRef.current) videoRef.current.srcObject = null
+    setCam({ state: 'off', message: '' })
+  }
+
+  async function startCamera(facingMode = facing) {
+    setError('')
+    stopStream(streamRef.current)
+    streamRef.current = null
+    const support = cameraSupport({ isSecureContext: window.isSecureContext, mediaDevices: navigator.mediaDevices })
+    if (!support.ok) {
+      setCam({ state: 'error', message: support.message })
+      return
     }
-    setLoading(true);
-    setMsg("Đang xử lý (có thể mất ~10 giây trên CPU)...");
+    setCam({ state: 'starting', message: 'Đang xin quyền camera…' })
     try {
-      const fd = new FormData();
-      fd.append("file", small.blob, "anh.jpg");
-      const t0 = performance.now();
-      const r = await fetch(`${base()}/ocr?huong=${huong}`, {
-        method: "POST",
-        body: fd,
-      });
-      if (!r.ok) throw new Error(`Server trả mã ${r.status}`);
-      const d = await r.json();
-      setE2e(Math.round(performance.now() - t0));
-      setData(d);
-      draw(small.canvas, d.boxes);
-      setMsg("");
+      const stream = await startStream(facingMode)
+      streamRef.current = stream
+      const video = videoRef.current
+      video.srcObject = stream
+      await video.play()
+      const s = stream.getVideoTracks()[0]?.getSettings?.() ?? {}
+      setCam({ state: 'live', message: `${stream.getVideoTracks()[0]?.label || 'camera'} · ${s.width ?? '?'}×${s.height ?? '?'}` })
+      replaceFrame(null)
     } catch (err) {
-      setMsg("❌ " + String(err));
+      stopStream(streamRef.current)
+      streamRef.current = null
+      setCam({ state: 'error', message: explainCameraError(err).message })
     }
-    setLoading(false);
+  }
+
+  function onFacingChange(v) {
+    setFacing(v)
+    if (live) startCamera(v)
+  }
+
+  async function checkServer() {
+    setNote('Đang kiểm tra server…')
+    setError('')
+    setServerInfo(null)
+    try {
+      const health = await fetchJson(base, '/health')
+      if (!health.ok) throw new Error('health')
+      let info = null
+      try { info = await fetchJson(base, '/info') } catch { /* server cũ chưa có /info */ }
+      setServerInfo(info ?? { legacy: true })
+      setNote('')
+    } catch {
+      setNote('')
+      setError('Không gọi được server. Kiểm tra URL (tunnel có thể đã đổi), server đã chạy chưa, CORS, hoặc mixed content (trang HTTPS không gọi được http://).')
+    }
+  }
+
+  async function recognize(f) {
+    if (busyRef.current) return
+    if (!base) {
+      setError('Cần nhập URL server.')
+      return
+    }
+    busyRef.current = true
+    setBusy(true)
+    setError('')
+    setResult(null)
+    const ctl = new AbortController()
+    abortRef.current = ctl
+    try {
+      const { data, timings } = await postFrame({ base, huong, blob: f.blob, signal: ctl.signal })
+      setResult({ frameId: f.id, data, timings })
+    } catch (e) {
+      setError(e.userMessage || String(e))
+    } finally {
+      busyRef.current = false
+      abortRef.current = null
+      setBusy(false)
+    }
+  }
+
+  async function captureAndRecognize() {
+    if (busyRef.current || !live) return
+    setError('')
+    try {
+      const cap = await captureFrame(videoRef.current, maxSide)
+      const f = makeFrame(cap, 'camera', ++seqRef.current)
+      replaceFrame(f)          // đóng băng đúng frame vừa chụp; chính blob này được gửi đi
+      await recognize(f)
+    } catch (e) {
+      setError(e.message)
+    }
+  }
+
+  async function onPickFile(e, autoRun) {
+    const file = e.target.files[0]
+    e.target.value = ''
+    if (!file) return
+    setError('')
+    try {
+      const f = makeFrame(await frameFromFile(file, maxSide), autoRun ? 'capture-input' : 'upload', ++seqRef.current)
+      f.maxSideUsed = maxSide
+      setPendingFile(file)
+      replaceFrame(f)
+      if (autoRun) await recognize(f)
+    } catch {
+      setError('Không đọc được ảnh đã chọn.')
+    }
+  }
+
+  async function recognizeUpload() {
+    if (!frame) return
+    let f = frame
+    if (pendingFile && frame.maxSideUsed !== maxSide) {   // áp dụng cạnh dài tối đa hiện tại
+      f = makeFrame(await frameFromFile(pendingFile, maxSide), frame.source, ++seqRef.current)
+      f.maxSideUsed = maxSide
+      replaceFrame(f)
+    }
+    await recognize(f)
+  }
+
+  function cancel() {
+    abortRef.current?.abort()
+  }
+
+  function clearResult() {
+    setResult(null)
+    setError('')
+  }
+
+  function backToCamera() {
+    abortRef.current?.abort()
+    replaceFrame(null)
+    setPendingFile(null)
+    setError('')
+  }
+
+  function exportJson() {
+    if (!result) return
+    const payload = {
+      exported_at: new Date().toISOString(),
+      client: 'NomAR web',
+      request: { huong, max_side: maxSide || 'original', frame_source: frame.source, frame_size: [frame.w, frame.h], frame_bytes: frame.blob.size },
+      timings: result.timings,
+      response: result.data,
+    }
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }))
+    a.download = `nomar_ocr_${Date.now()}.json`
+    a.click()
+    URL.revokeObjectURL(a.href)
+  }
+
+  const shown = result && frame && result.frameId === frame.id ? result : null   // không gắn kết quả vào frame khác
+  const data = shown?.data
+  const mock = data?.mock ?? serverInfo?.mock
+
+  // Chuyển chế độ: tắt camera snapshot trước khi sang Live AR (mỗi chế độ giữ camera riêng).
+  function switchMode(next) {
+    if (next === 'live') stopCamera()
+    setMode(next)
+  }
+
+  const modeSwitch = (
+    <div className="row wrap" data-testid="mode-switch">
+      <button className={mode === 'snapshot' ? 'primary' : ''} onClick={() => switchMode('snapshot')}>Chụp ảnh (ổn định)</button>
+      <button className={mode === 'live' ? 'primary' : ''} onClick={() => switchMode('live')} data-testid="mode-live">Live AR (thử nghiệm)</button>
+    </div>
+  )
+
+  if (mode === 'live') {
+    return (
+      <div className="app">
+        <h2>NomAR — AR Hán–Nôm (Live AR, thử nghiệm)</h2>
+        {modeSwitch}
+        <div className="row">
+          <input className="grow" placeholder="URL server" value={apiUrl} onChange={(e) => setApiUrl(e.target.value)} data-testid="api-url-live" />
+        </div>
+        <LiveAR base={base} huong={huong} />
+      </div>
+    )
   }
 
   return (
-    <div style={{ maxWidth: 860, margin: "0 auto", padding: 16, fontFamily: "sans-serif" }}>
-      <h2>AR Hán–Nôm (demo ảnh)</h2>
+    <div className="app">
+      <h2>NomAR — AR Hán–Nôm (camera snapshot)</h2>
+      {modeSwitch}
+      <p className="hint">Chụp một khung hình → OCR → kết quả được vẽ lên <b>đúng khung hình đã chụp</b>. Không phải theo dõi thời gian thực.</p>
 
-      <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
+      <div className="row">
         <input
-          style={{ flex: 1 }}
-          placeholder="URL server, ví dụ https://xxxx.trycloudflare.com"
-          value={apiUrl}
-          onChange={(e) => setApiUrl(e.target.value)}
+          className="grow" placeholder="URL server, ví dụ https://xxxx.trycloudflare.com" value={apiUrl}
+          onChange={(e) => setApiUrl(e.target.value)} data-testid="api-url"
         />
-        <button onClick={checkHealth}>Kiểm tra server</button>
+        <button onClick={checkServer} data-testid="check-server">Kiểm tra server</button>
       </div>
+      {serverInfo && !serverInfo.legacy && (
+        <p className={serverInfo.mock ? 'banner mock' : 'ok'} data-testid="server-info">
+          backend <b>{serverInfo.backend}</b> · thiết bị <b>{serverInfo.device_label}</b>
+          {serverInfo.actual_device ? ` (${serverInfo.actual_device})` : ''}
+          {serverInfo.gpu_name ? ` · ${serverInfo.gpu_name}` : ''}
+          {serverInfo.paddle_version ? ` · paddle ${serverInfo.paddle_version}` : ''}
+          {serverInfo.mock ? ' — MOCK: kết quả giả lập, không phải PaddleOCR' : ''}
+        </p>
+      )}
+      {serverInfo?.legacy && <p className="ok">Server sống (phiên bản cũ, không có /info).</p>}
+      {note && <p>{note}</p>}
 
-      <div style={{ display: "flex", gap: 8, marginBottom: 8, flexWrap: "wrap" }}>
-        <input type="file" accept="image/*" onChange={onPick} />
-        <select value={huong} onChange={(e) => setHuong(e.target.value)}>
-          <option value="phai_sang_trai">Đọc phải → trái (hoành phi)</option>
-          <option value="trai_sang_phai">Đọc trái → phải</option>
+      <div className="row wrap">
+        <select value={huong} onChange={(e) => setHuong(e.target.value)} aria-label="Hướng đọc">
+          {HUONG_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
-        <button onClick={run} disabled={loading}>
-          {loading ? "Đang xử lý..." : "Nhận dạng"}
-        </button>
+        <label>Cạnh dài tối đa{' '}
+          <select value={maxSide} onChange={(e) => setMaxSide(Number(e.target.value))} data-testid="max-side">
+            {MAX_SIDE_OPTIONS.map((v) => <option key={v} value={v}>{v || 'gốc'}</option>)}
+          </select>
+        </label>
+        <label>Camera{' '}
+          <select value={facing} onChange={(e) => onFacingChange(e.target.value)} data-testid="facing">
+            <option value="environment">Sau</option>
+            <option value="user">Trước</option>
+          </select>
+        </label>
       </div>
 
-      {msg && <p>{msg}</p>}
-      <canvas ref={canvasRef} style={{ maxWidth: "100%", border: "1px solid #ccc" }} />
+      <div className="row wrap">
+        {!live
+          ? <button onClick={() => startCamera()} disabled={cam.state === 'starting'} data-testid="camera-on">Bật camera</button>
+          : <button onClick={stopCamera} data-testid="camera-off">Tắt camera</button>}
+        {frame
+          ? <button onClick={backToCamera} data-testid="next-frame">
+              {live ? 'Chụp tiếp (quay lại camera)' : 'Bỏ khung này'}
+            </button>
+          : <button className="primary" onClick={captureAndRecognize} disabled={!live || busy} data-testid="capture">Chụp và nhận dạng</button>}
+        {busy && <button onClick={cancel} data-testid="cancel">Hủy</button>}
+        {shown && <button onClick={clearResult} data-testid="clear">Xóa kết quả</button>}
+        {shown && <button onClick={exportJson} data-testid="export">Xuất JSON</button>}
+      </div>
+
+      <div className="row wrap">
+        <label className="file">Tải ảnh lên
+          <input type="file" accept="image/*" onChange={(e) => onPickFile(e, false)} data-testid="upload" />
+        </label>
+        <label className="file">Chụp bằng ứng dụng camera (di động)
+          <input type="file" accept="image/*" capture="environment" onChange={(e) => onPickFile(e, true)} data-testid="capture-input" />
+        </label>
+        {frame && !live && !busy && !shown && <button className="primary" onClick={recognizeUpload} data-testid="recognize">Nhận dạng</button>}
+        {frame && live && !busy && !shown && <button className="primary" onClick={recognizeUpload} data-testid="recognize">Nhận dạng khung này</button>}
+      </div>
+
+      <p className="status" data-testid="camera-status">
+        Camera: <b>{{ off: 'tắt', starting: 'đang mở', live: 'đang chạy', error: 'lỗi' }[cam.state]}</b>
+        {cam.message ? ` — ${cam.message}` : ''} · quyền: {permission}
+        {facing === 'user' && live ? ' · xem trước đang lật gương; ảnh gửi OCR và overlay không lật.' : ''}
+      </p>
+      {busy && <p className="busy" data-testid="busy">Đang xử lý… (không gửi chồng yêu cầu)</p>}
+      {error && <p className="error" role="alert" data-testid="error">❌ {error}</p>}
+      {mock && data && <p className="banner mock" data-testid="mock-banner">MOCK — kết quả giả lập từ FakeBackend, không phải PaddleOCR.</p>}
+
+      <div className="stagewrap">
+        <video
+          ref={videoRef} playsInline muted autoPlay data-testid="video"
+          className={`preview ${live && !frame ? '' : 'hidden'}`}
+          style={{ transform: facing === 'user' ? 'scaleX(-1)' : 'none' }}
+        />
+        {frame && (
+          <ResultView
+            frame={frame} data={data} hideNonHan={hideNonHan} showLabels={showLabels} showPinyin={showPinyin}
+          />
+        )}
+        {!frame && !live && <div className="placeholder">Bật camera hoặc tải ảnh lên để bắt đầu.</div>}
+      </div>
+
+      {frame && (
+        <p className="meta" data-testid="frame-meta">
+          Khung {frame.source === 'camera' ? 'chụp từ camera' : 'từ ảnh'} lúc {frame.takenAt.toLocaleTimeString()} ·
+          ảnh gửi đi {frame.w}×{frame.h} px, {Math.round(frame.blob.size / 1024)} KB
+          {frame.sourceW ? ` (nguồn ${frame.sourceW}×${frame.sourceH})` : ''}
+        </p>
+      )}
 
       {data && (
-        <div style={{ marginTop: 12 }}>
+        <div className="result" data-testid="result">
+          <div className="row wrap">
+            <label><input type="checkbox" checked={showLabels} onChange={(e) => setShowLabels(e.target.checked)} /> Hiện nhãn</label>
+            <label><input type="checkbox" checked={showPinyin} onChange={(e) => setShowPinyin(e.target.checked)} /> Hiện phiên âm</label>
+            <label><input type="checkbox" checked={hideNonHan} onChange={(e) => setHideNonHan(e.target.checked)} /> Ẩn khung không phải chữ Hán</label>
+          </div>
           <p>
-            <b>Văn bản:</b> {data.text}
-            <br />
-            <b>Model trên server:</b> {data.latency_ms} ms ·{" "}
-            <b>Tổng (bấm → ra):</b> {e2e} ms
-            <br />
-            <b>Ảnh gửi đi:</b> {small.w}×{small.h} px,{" "}
-            {Math.round(small.blob.size / 1024)} KB
+            <b>Văn bản:</b> {data.text || '(trống)'}<br />
+            <b>Phiên âm:</b> {data.phien_am || '(trống)'}<br />
+            <b>Tỷ lệ tra được phiên âm:</b>{' '}
+            {typeof data.phien_am_coverage === 'number' ? `${(data.phien_am_coverage * 100).toFixed(0)}%` : 'n/a'}{' '}
+            <small>(số chữ Hán tra được trong bảng, không phải độ chính xác)</small>
+          </p>
+          <p data-testid="timings">
+            <b>Trên server:</b> suy luận {shown.timings.inference_ms ?? '?'} ms · server_ms {shown.timings.server_ms ?? '?'} ms<br />
+            <b>Tổng gửi → nhận (request_total_ms):</b> {shown.timings.request_total_ms} ms<br />
+            <b>Ngoài server (client_overhead_ms):</b> {shown.timings.client_overhead_ms ?? '?'} ms{' '}
+            <small>(= total − server_ms; gồm mạng/tunnel, mã hóa, phân tích JSON; không phải độ trễ mạng riêng)</small><br />
+            <b>Backend:</b> {data.backend ?? '?'}{data.mock ? ' (MOCK)' : ''}
           </p>
           <ol>
             {data.boxes.map((b, i) => (
               <li key={i}>
-                {b.doc_text} · tin cậy {b.score.toFixed(2)}
-                {b.phien_am ? " · " + b.phien_am : ""}
+                {b.doc_text} · tin cậy {typeof b.score === 'number' ? b.score.toFixed(2) : '—'}
+                {b.phien_am ? ` · ${b.phien_am}` : ''}
+                {b.la_han === false ? ' · (không phải chữ Hán)' : ''}
               </li>
             ))}
           </ol>
         </div>
       )}
     </div>
-  );
+  )
 }

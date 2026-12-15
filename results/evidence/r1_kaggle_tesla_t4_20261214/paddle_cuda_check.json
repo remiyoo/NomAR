@@ -1,0 +1,8 @@
+{
+ "paddle": "3.3.1",
+ "compiled_with_cuda": true,
+ "cuda": "13.0",
+ "cudnn": "9.13.0",
+ "gpu_count": 2,
+ "default_device": "gpu:0"
+}
