@@ -10,8 +10,6 @@ Xem chi tiết: [`docs/MVP_GATE.md`](../docs/MVP_GATE.md). **P0 snapshot gate đ
 
 | Mã | Trạng thái |
 |---|---|
-| Mã | Trạng thái |
-|---|---|
 | M1 server + GPU | PASS — R1 (ARTIFACT) + kiểm thử tự động |
 | M2 web camera snapshot | PASS — R2 HUMAN_VERIFIED_PASS 28/28 + ảnh GPU (ARTIFACT) |
 | M3 video/tracking (P1, T5) | DEFERRED — clip video thật ≥3 NOT_RUN; theo dõi Live AR đo trên chuỗi tổng hợp (SYNTHETIC, mục 7) |
@@ -102,6 +100,21 @@ Nguồn: `results/eval_gpu/unlabeled_predictions_20261214T104753.md`. **Không t
 ### 3.5 Không so sánh với số lịch sử
 Số **27,52%** (175/636, 60 ảnh) là kết quả lịch sử, phương pháp khác (cắt dòng theo GT, 60 ảnh), **chưa tái lập**. Không được trình bày như so sánh trực tiếp với 33,07% (90 ảnh, toàn ảnh qua API).
 
+### 3.6 Detection — khung dòng, bộ `data/test-set` (chỉ 15 ảnh gốc)
+Nguồn: `results/detection/detection_20261216T05….{md,json}` (thay phần `05…` bằng tên file thật), script `eval/detection_eval.py`. Phiên GPU: `/info` ghi backend paddle, thiết bị GPU, Tesla T4, `mock=false`. Nhãn khung: `data/test-set/Label.txt` (**UNVERIFIED**).
+
+**Phạm vi:** chỉ **15 ảnh gốc, 182 khung nhãn**. Không dùng 75 biến thể vì nhãn khung chỉ vẽ cho ảnh gốc (xoay và phối cảnh làm đổi hình học). Ảnh gửi nguyên kích thước. Ngưỡng ghép IoU ≥ 0,5; ghép 1-1 tham lam; IoU tính trên hình chữ nhật bao của mỗi khung; gộp micro trên toàn bộ ảnh.
+
+| Chỉ số | Giá trị |
+|---|---|
+| Khung dự đoán / khung nhãn / TP | 168 / 182 / 141 |
+| Precision | 83,93% |
+| Recall | 77,47% |
+| F1 | 80,57% |
+| IoU TB của các cặp ghép được | 0,802 |
+
+Ghi chú: mẫu nhỏ, nhãn chưa kiểm chứng. Khung nhãn là khung từng dòng; model tách hoặc gộp dòng khác cách gán nhãn thì khung bị tính sai dù chữ đọc đúng (xem mục 3.1: số khung ≠ số annotation ở 59/90 ảnh). Không phải độ chính xác tổng quát.
+
 ## 4. Số lịch sử (chưa tái lập; không dùng làm kết quả chính)
 
 | Số | Giá trị | Phạm vi | Trạng thái |
@@ -118,10 +131,11 @@ Windows, Intel không NVIDIA, paddlepaddle 3.3.1 CPU, ảnh 442×694, 2 lượt:
 
 | Nói | Được phép khi | Không được nói |
 |---|---|---|
-| "AR camera snapshot" | M2 có bằng chứng hình ảnh (còn thiếu) + xác nhận người | "AR thời gian thực", "tracking" |
+| "AR camera snapshot" | M2 có bằng chứng hình ảnh (`docs/img/camera_gpu_*.png`) + xác nhận người (R2) | "AR thời gian thực", "tracking" |
 | "OCR chạy trên GPU" | R1 + `/info` `GPU` (đã có) | dựa vào nvidia-smi hay `is_compiled_with_cuda` |
 | CER 33,07% | nêu cùng nhãn UNVERIFIED, raw là chính | "benchmark đã xác nhận" |
 | Độ trễ 75 ms–1,6 s | nêu cùng cạnh dài, n=20, warm-up, URL công khai | "độ trễ mạng" cho `client_overhead` |
+| Detection P/R/F1 | nêu cùng "15 ảnh gốc, 182 khung, nhãn UNVERIFIED" | "độ chính xác phát hiện chữ nói chung" |
 | p95 | chỉ khi n ≥ 20 (đã đủ) | p95 từ n < 20 |
 | Phiên âm 86% | "tỷ lệ tra được" | "độ chính xác phiên âm" |
 | Tăng tốc GPU | cần đối chứng CPU cùng môi trường (chưa có) | bất kỳ con số tăng tốc nào |

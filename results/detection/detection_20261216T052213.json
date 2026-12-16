@@ -1,0 +1,403 @@
+{
+ "header": {
+  "timestamp_utc": "2026-12-16T05:22:13+00:00",
+  "iou_threshold": 0.5,
+  "labels": "data/test-set/Label.txt",
+  "conditions": [
+   "original"
+  ],
+  "info": {
+   "api_version": "1",
+   "backend": "paddle",
+   "mock": false,
+   "requested_device": "gpu:0",
+   "actual_device": "gpu:0",
+   "device_label": "GPU",
+   "device_evidence": {
+    "paddle_default_device": "gpu:0",
+    "compiled_with_cuda": true,
+    "nvidia_smi_own_process_mib": 392,
+    "gpu_used_mib_before_init": 3,
+    "gpu_used_mib_after_inference": 395,
+    "gpu_used_delta_mib": 392,
+    "actual_device": "gpu:0"
+   },
+   "gpu_name": "Tesla T4",
+   "nvidia_driver": "580.178.04",
+   "cuda_runtime": "13.0",
+   "cudnn": "9.13.0",
+   "paddle_compiled_with_cuda": true,
+   "paddle_version": "3.3.1",
+   "paddleocr_version": "3.8.0",
+   "python_version": "3.13.16",
+   "models": {
+    "detection": "PP-OCRv5_server_det",
+    "recognition": "PP-OCRv5_server_rec"
+   },
+   "options": {
+    "text_detection_model_name": "PP-OCRv5_server_det",
+    "text_recognition_model_name": "PP-OCRv5_server_rec",
+    "use_doc_orientation_classify": false,
+    "use_doc_unwarping": false,
+    "use_textline_orientation": false
+   },
+   "enable_mkldnn": null,
+   "init_ms": 3270,
+   "first_inference_ms": 678,
+   "phien_am": {
+    "entries": 8307,
+    "overrides": 1,
+    "opencc_s2t": true,
+    "dictionary": {
+     "source": "Unicode Unihan Database, field kVietnamese (Unihan_Readings.txt)",
+     "url": "https://www.unicode.org/Public/UCD/latest/ucd/Unihan.zip",
+     "unihan_date": "2026-07-31 00:00:00 GMT [KL]",
+     "unicode_version": "18.0.0",
+     "entries": 8306,
+     "entries_with_multiple_readings": 138,
+     "policy": "first reading only",
+     "loaded": true,
+     "path": "/kaggle/working/NomAR/server/data/unihan_vi.json"
+    }
+   },
+   "limits": {
+    "max_upload_bytes": 10485760,
+    "max_pixels": 40000000
+   },
+   "cors_origins": [
+    "*"
+   ]
+  }
+ },
+ "overall": {
+  "images": 15,
+  "tp": 141,
+  "pred_boxes": 168,
+  "gt_boxes": 182,
+  "precision": 0.8392857142857143,
+  "recall": 0.7747252747252747,
+  "f1": 0.8057142857142857,
+  "mean_iou_matched": 0.8017503546099292
+ },
+ "by_condition": {
+  "original": {
+   "images": 15,
+   "tp": 141,
+   "pred_boxes": 168,
+   "gt_boxes": 182,
+   "precision": 0.8392857142857143,
+   "recall": 0.7747252747252747,
+   "f1": 0.8057142857142857,
+   "mean_iou_matched": 0.8017503546099292
+  }
+ },
+ "rows": [
+  {
+   "image": "DVSKTT_ban_thuc_XI_5a.jpg",
+   "condition": "original",
+   "tp": 9,
+   "pred": 9,
+   "gt": 9,
+   "iou_matched": [
+    0.8637,
+    0.8554,
+    0.8486,
+    0.8483,
+    0.8199,
+    0.8041,
+    0.7812,
+    0.7752,
+    0.7737
+   ],
+   "image_width": 289,
+   "image_height": 429
+  },
+  {
+   "image": "DVSKTT_ban_toan_III_12a.jpg",
+   "condition": "original",
+   "tp": 11,
+   "pred": 17,
+   "gt": 21,
+   "iou_matched": [
+    0.8821,
+    0.8457,
+    0.8436,
+    0.8354,
+    0.7404,
+    0.7336,
+    0.7079,
+    0.6999,
+    0.6879,
+    0.6167,
+    0.5178
+   ],
+   "image_width": 285,
+   "image_height": 450
+  },
+  {
+   "image": "DVSKTT_ban_toan_III_13b.jpg",
+   "condition": "original",
+   "tp": 14,
+   "pred": 17,
+   "gt": 27,
+   "iou_matched": [
+    0.9488,
+    0.8573,
+    0.8469,
+    0.8132,
+    0.8118,
+    0.8112,
+    0.7876,
+    0.7748,
+    0.6125,
+    0.5871,
+    0.5826,
+    0.5755,
+    0.574,
+    0.5029
+   ],
+   "image_width": 295,
+   "image_height": 421
+  },
+  {
+   "image": "DVSKTT_ban_toan_III_14a.jpg",
+   "condition": "original",
+   "tp": 10,
+   "pred": 11,
+   "gt": 12,
+   "iou_matched": [
+    0.8622,
+    0.8481,
+    0.846,
+    0.7373,
+    0.7359,
+    0.7246,
+    0.7211,
+    0.7182,
+    0.6877,
+    0.5581
+   ],
+   "image_width": 291,
+   "image_height": 450
+  },
+  {
+   "image": "DVSKTT_ban_toan_III_8a.jpg",
+   "condition": "original",
+   "tp": 12,
+   "pred": 15,
+   "gt": 15,
+   "iou_matched": [
+    0.907,
+    0.8512,
+    0.8304,
+    0.8256,
+    0.8187,
+    0.8181,
+    0.8048,
+    0.8047,
+    0.7841,
+    0.7492,
+    0.7472,
+    0.7102
+   ],
+   "image_width": 287,
+   "image_height": 450
+  },
+  {
+   "image": "DVSKTT_ban_tuc_XIX_23a.jpg",
+   "condition": "original",
+   "tp": 8,
+   "pred": 11,
+   "gt": 12,
+   "iou_matched": [
+    0.9086,
+    0.8829,
+    0.8425,
+    0.8373,
+    0.8156,
+    0.774,
+    0.7632,
+    0.7493
+   ],
+   "image_width": 291,
+   "image_height": 422
+  },
+  {
+   "image": "DVSKTT_ban_tuc_XIX_23b.jpg",
+   "condition": "original",
+   "tp": 9,
+   "pred": 10,
+   "gt": 9,
+   "iou_matched": [
+    0.9193,
+    0.9164,
+    0.9164,
+    0.9161,
+    0.8797,
+    0.8552,
+    0.8491,
+    0.7666,
+    0.7647
+   ],
+   "image_width": 291,
+   "image_height": 422
+  },
+  {
+   "image": "DVSKTT_ban_tuc_XIX_26a.jpg",
+   "condition": "original",
+   "tp": 11,
+   "pred": 14,
+   "gt": 11,
+   "iou_matched": [
+    0.9869,
+    0.8836,
+    0.8779,
+    0.846,
+    0.8438,
+    0.8334,
+    0.7261,
+    0.7037,
+    0.7028,
+    0.5722,
+    0.572
+   ],
+   "image_width": 291,
+   "image_height": 422
+  },
+  {
+   "image": "DVSKTT_ban_tuc_XIX_26b.jpg",
+   "condition": "original",
+   "tp": 10,
+   "pred": 11,
+   "gt": 11,
+   "iou_matched": [
+    0.9163,
+    0.9108,
+    0.8734,
+    0.8492,
+    0.8418,
+    0.8399,
+    0.8154,
+    0.7755,
+    0.7463,
+    0.7247
+   ],
+   "image_width": 291,
+   "image_height": 422
+  },
+  {
+   "image": "DVSKTT_ban_tuc_XIX_2a.jpg",
+   "condition": "original",
+   "tp": 9,
+   "pred": 10,
+   "gt": 9,
+   "iou_matched": [
+    0.9946,
+    0.9127,
+    0.8844,
+    0.8548,
+    0.8524,
+    0.8459,
+    0.8431,
+    0.8107,
+    0.7504
+   ],
+   "image_width": 276,
+   "image_height": 441
+  },
+  {
+   "image": "DVSKTT_ban_tuc_XIX_31a.jpg",
+   "condition": "original",
+   "tp": 9,
+   "pred": 10,
+   "gt": 9,
+   "iou_matched": [
+    0.9508,
+    0.9091,
+    0.8825,
+    0.8751,
+    0.8681,
+    0.86,
+    0.8452,
+    0.8185,
+    0.7921
+   ],
+   "image_width": 291,
+   "image_height": 422
+  },
+  {
+   "image": "DVSKTT_ban_tuc_XIX_3a.jpg",
+   "condition": "original",
+   "tp": 9,
+   "pred": 9,
+   "gt": 9,
+   "iou_matched": [
+    0.9214,
+    0.891,
+    0.856,
+    0.8537,
+    0.8373,
+    0.8329,
+    0.8241,
+    0.8184,
+    0.6592
+   ],
+   "image_width": 291,
+   "image_height": 422
+  },
+  {
+   "image": "DVSKTT_ngoai_I_9a.jpg",
+   "condition": "original",
+   "tp": 6,
+   "pred": 9,
+   "gt": 14,
+   "iou_matched": [
+    0.8534,
+    0.8238,
+    0.8192,
+    0.8023,
+    0.7919,
+    0.6822
+   ],
+   "image_width": 286,
+   "image_height": 450
+  },
+  {
+   "image": "DVSKTT_thu_I_1b.jpg",
+   "condition": "original",
+   "tp": 7,
+   "pred": 7,
+   "gt": 7,
+   "iou_matched": [
+    0.8781,
+    0.8288,
+    0.8237,
+    0.8219,
+    0.7568,
+    0.7379,
+    0.6267
+   ],
+   "image_width": 287,
+   "image_height": 412
+  },
+  {
+   "image": "DVSKTT_thu_I_2b.jpg",
+   "condition": "original",
+   "tp": 7,
+   "pred": 8,
+   "gt": 7,
+   "iou_matched": [
+    0.9021,
+    0.8769,
+    0.8727,
+    0.8446,
+    0.8246,
+    0.8117,
+    0.7668
+   ],
+   "image_width": 292,
+   "image_height": 450
+  }
+ ],
+ "problems": []
+}
