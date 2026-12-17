@@ -1,6 +1,9 @@
 """One horizontal line, in source coordinates. Confidence thresholds are heuristic."""
 import numpy as np
+
 from PIL import Image
+
+from .meaning import lookup
 from .ensemble import eligible, quality, region
 from .ordering import sap_thu_tu
 
@@ -27,6 +30,7 @@ def review_options(info, readings):
     reads = info.get("reads", [])
     for row in reads:
         text = row["text"]
+        row["meaning"] = lookup(text)
         row["phien_am"], row["coverage"] = readings(text)
         row["characters"] = []
         for i, ch in enumerate(text):

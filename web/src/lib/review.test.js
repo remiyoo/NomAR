@@ -26,3 +26,14 @@ test('preserve codepoints outside the BMP when reversing a selected reading', ()
   assert.equal(selectReading(data,'server').boxes[0].text, '字𠀀')
   assert.equal(selectReading({...data,huong:'trai_sang_phai'},'server').boxes[0].text, '𠀀字')
 })
+
+test('a manual OCR choice replaces or clears the automatic meaning', () => {
+  const row = {model:'server', text:'國恩寺', characters:[]}
+  const data = {meaning:{vi:'khác'}, plaque:{hybrid:{reads:[row],points:[[0,0],[4,0],[4,3],[0,3]]}}}
+  assert.equal(selectReading(data,'server').meaning, null)
+  row.meaning = {vi:'Chùa Quốc Ân'}
+  const result = selectReading(data,'server')
+  assert.deepEqual(result.meaning, row.meaning)
+  assert.deepEqual(result.boxes[0].meaning, row.meaning)
+  assert.equal(data.meaning.vi, 'khác')
+})

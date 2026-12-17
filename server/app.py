@@ -22,6 +22,7 @@ from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image, ImageOps
 
+from .meaning import lookup
 from .ocr_backend import create_backend
 from .ordering import HUONG_HOP_LE, prominent_box, sap_thu_tu
 from .phien_am_service import PhienAmService, load_overrides, load_table
@@ -89,6 +90,10 @@ def create_app(backend=None, phien_am=None, max_upload_bytes=None, max_pixels=No
                 "cors_origins": origins,
             }
         return cache["info"]
+
+    @app.get("/meaning")
+    def meaning(text: str = Query(..., min_length=1, max_length=128)):
+        return {"meaning": lookup(text)}
 
     @app.post("/ocr")
     def ocr(file: UploadFile = File(...), huong: str = Query("phai_sang_trai"),
@@ -230,6 +235,7 @@ def create_app(backend=None, phien_am=None, max_upload_bytes=None, max_pixels=No
             b["points"] = [[round(x + left, 1), round(y + top, 1)] for x, y in b["points"]]
             b["cx"] += left
             b["cy"] += top
+            b["meaning"] = lookup(b["doc_text"])
             b["phien_am"], b["phien_am_coverage"] = pronounce(b["doc_text"])
         if roi is not None and use_line:
             detail["glyphs"] = [[x+left, y+top, r+left, b+top] for x,y,r,b in detail["glyphs"]]
@@ -239,6 +245,7 @@ def create_app(backend=None, phien_am=None, max_upload_bytes=None, max_pixels=No
             **({"plaque": detail} if detail else {}),
             "boxes": boxes,
             "text": text,
+            "meaning": lookup(text) if len(boxes) == 1 else None,
             "phien_am": pa,
             "phien_am_coverage": coverage,
             "huong": huong,
