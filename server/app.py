@@ -148,7 +148,8 @@ def create_app(backend=None, phien_am=None, max_upload_bytes=None, max_pixels=No
             "backend": active.name,
             "mock": active.mock,
             "profile": profile,
-            "models": None if active.mock else active.info().get("models"),
+            "models": None if not isinstance(active, PaddleBackend) else {"detection": active.options["text_detection_model_name"],
+                                                 "recognition": active.options["text_recognition_model_name"]},
             "order_reason": order_reason,
         }
 
