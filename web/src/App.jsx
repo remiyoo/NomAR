@@ -23,6 +23,7 @@ export default function App() {
   const [mode, setMode] = useState('snapshot')   // 'snapshot' (ổn định, baseline) | 'live' (P1 thử nghiệm)
   const [serverInfo, setServerInfo] = useState(null)
   const [huong, setHuong] = useState('phai_sang_trai')
+  const [profile, setProfile] = useState('baseline')
   const [maxSide, setMaxSide] = useState(1280)
   const [facing, setFacing] = useState('environment')
   const [cam, setCam] = useState({ state: 'off', message: '' })
@@ -145,7 +146,7 @@ export default function App() {
     const ctl = new AbortController()
     abortRef.current = ctl
     try {
-      const { data, timings } = await postFrame({ base, huong, blob: f.blob, signal: ctl.signal })
+      const { data, timings } = await postFrame({ base, huong, profile, blob: f.blob, signal: ctl.signal })
       setResult({ frameId: f.id, data, timings })
     } catch (e) {
       setError(e.userMessage || String(e))
@@ -217,7 +218,7 @@ export default function App() {
     const payload = {
       exported_at: new Date().toISOString(),
       client: 'NomAR web',
-      request: { huong, max_side: maxSide || 'original', frame_source: frame.source, frame_size: [frame.w, frame.h], frame_bytes: frame.blob.size },
+      request: { huong: result.data.huong ?? huong, profile: result.data.profile ?? 'baseline', max_side: maxSide || 'original', frame_source: frame.source, frame_size: [frame.w, frame.h], frame_bytes: frame.blob.size },
       timings: result.timings,
       response: result.data,
     }
@@ -284,9 +285,16 @@ export default function App() {
       {note && <p>{note}</p>}
 
       <div className="row wrap">
-        <select value={huong} onChange={(e) => setHuong(e.target.value)} aria-label="Hướng đọc">
+        <select value={huong} disabled={busy || profile === 'book'} onChange={(e) => { setHuong(e.target.value); setResult(null) }} aria-label="Hướng đọc">
           {HUONG_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
+        <label>OCR{' '}
+          <select value={profile} disabled={busy} data-testid="ocr-profile" onChange={(e) => { setProfile(e.target.value); setResult(null); if (e.target.value === 'book') setHuong('phai_sang_trai') }}>
+            <option value="baseline">Repo gốc — V5 Server</option>
+            <option value="plaque">Hoành phi — V6 Small (thử nghiệm)</option>
+            <option value="book">Sách cổ — V6 Medium + gom cột (thử nghiệm)</option>
+          </select>
+        </label>
         <label>Cạnh dài tối đa{' '}
           <select value={maxSide} onChange={(e) => setMaxSide(Number(e.target.value))} data-testid="max-side">
             {MAX_SIDE_OPTIONS.map((v) => <option key={v} value={v}>{v || 'gốc'}</option>)}
@@ -370,6 +378,7 @@ export default function App() {
             {typeof data.phien_am_coverage === 'number' ? `${(data.phien_am_coverage * 100).toFixed(0)}%` : 'n/a'}{' '}
             <small>(số chữ Hán tra được trong bảng, không phải độ chính xác)</small>
           </p>
+          <p data-testid="ocr-profile-result">Chế độ: {data.profile ?? 'baseline'} · {data.order_reason ?? 'original_order'}{data.models && ` · ${data.models.recognition}`}</p>
           <p data-testid="timings">
             <b>Trên server:</b> suy luận {shown.timings.inference_ms ?? '?'} ms · server_ms {shown.timings.server_ms ?? '?'} ms<br />
             <b>Tổng gửi → nhận (request_total_ms):</b> {shown.timings.request_total_ms} ms<br />
