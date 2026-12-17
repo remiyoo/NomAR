@@ -1,5 +1,7 @@
 # NomAR
 
+**Bản thử nghiệm hoành phi 16/12/2026** · [Cài đặt, API và kết quả đối chiếu](docs/PLAQUE.md). Chạy trên CPU bằng mô hình thật, có chế độ nhanh và đọc kỹ.
+
 OCR Hán–Nôm theo hướng **Augmented Reality (snapshot)**: chụp một khung hình từ camera (hoặc tải ảnh) → PaddleOCR PP-OCRv5 → sắp thứ tự đọc → phiên âm Hán–Việt → vẽ polygon/chữ/phiên âm lên **đúng khung hình đã chụp**.
 Đây không phải theo dõi thời gian thực liên tục. Trạng thái bằng chứng: xem [`results/SUMMARY.md`](results/SUMMARY.md) (GPU và camera thật hiện **chưa được xác minh**).
 
