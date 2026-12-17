@@ -35,3 +35,9 @@ plaque.hybrid.reads lưu các lượt đọc và điểm. reason nhận medium, 
 - Điểm dưới 0,80 hoặc thiếu điểm được đánh dấu. Hai mô hình bất đồng cũng có cảnh báo riêng. Điểm mô hình chưa hiệu chuẩn thành xác suất đúng. Khi không tìm được vùng, không có điểm chi tiết V6.
 - API hybrid trả thêm plaque.hybrid.regions (roi gồm 8 số nguyên theo ảnh gốc, preview là gợi ý), points và các trường characters, phien_am, coverage của từng lượt trong reads. Bản xuất khi người dùng đổi dòng ghi selected và automatic_text, giữ nguyên reason của thuật toán. Chọn mô hình không gửi thêm ảnh. Chọn vùng gửi một yêu cầu /ocr mới.
 - Chế độ mobile có thể chạy thêm bước phát hiện hộp ngay cả khi tìm được hoành phi sớm. Các lượt bổ sung chỉ phục vụ lựa chọn, không đổi ngưỡng quyết định. Không áp dụng cho AR trực tiếp.
+
+## Tách và đối chiếu từng chữ
+
+Chế độ hybrid trên ảnh tĩnh giữ cách chọn dòng của V6 Medium và V5 Server. Khi dòng hợp lệ, hệ thống ước lượng khoảng cách chữ rồi tìm vị trí ít cạnh ảnh giữa các chữ. Phần **Tách chữ** trong kết quả hiển thị những ô đã đọc lại, đầu ra riêng của mỗi mô hình và các thay đổi. Khi có phương án kết hợp, có thể chọn lại kết quả ban đầu.
+
+Vị trí có điểm dưới 0,88 hoặc bất đồng được đọc riêng bằng cả V6 và V5. Ngưỡng này quyết định đọc lại, khác ngưỡng cảnh báo giao diện 0,80. Không dùng vị trí cùng chỉ số trên hai dòng khác độ dài. Đề xuất phải có bằng chứng từ cả hai mô hình và có ít nhất một lượt đọc ô đơn ủng hộ. Khi cả hai ô đều đọc cùng dạng phồn thể tương ứng, hệ thống có thể ưu tiên dạng chữ đó. Việc đọc lại có thể làm tăng độ trễ. Không suy ra chữ khi thiếu dòng, không thêm hoặc xóa vị trí. Cần xem lại ảnh khi các chữ cách nhau không đều hoặc bị che.

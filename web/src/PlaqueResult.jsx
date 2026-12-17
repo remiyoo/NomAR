@@ -5,8 +5,8 @@ export default function PlaqueResult({ data }) {
     const active = h.reads.find(r => r.model === (h.selected ?? h.reason))
     const chars = active?.characters ?? p.characters
     return <section className="plaque" data-testid="plaque-result">
-      <div className="plaque-top">{h.selected ? 'Bạn chọn · ' : ''}{(h.selected ?? h.reason) === 'server' ? 'V5 Server' : 'V6 Medium'}
-        <span>{h.reads.length === 2 ? 'Đã đối chiếu' : 'Một lượt đọc'}{data.roi?.length === 8 && ' · Đã nắn ảnh'}</span>
+      <div className="plaque-top">{h.selected ? 'Bạn chọn · ' : ''}{active?.model === 'fusion' ? 'Kết hợp từng chữ' : active?.model === 'server' ? 'V5 Server' : 'V6 Medium'}
+        <span>{h.reads.length >= 2 || h.segments?.some(s => s.isolated.server) ? 'Đã đối chiếu' : 'Một lượt đọc'}{data.roi?.length === 8 && ' · Đã nắn ảnh'}</span>
       </div>
       <div className="reading">{chars.map((c,i)=>
         <div key={i} className={(c.low || c.different || p.review.includes(i))?'check':''}>
@@ -21,8 +21,18 @@ export default function PlaqueResult({ data }) {
       {active?.characters && <small>Điểm OCR dưới 0,80 cần kiểm tra. Điểm cao vẫn có thể sai.</small>}
       {(p.review.length>0 || chars.some(c => c.low || c.different)) &&
         <p className="attention">Đối chiếu chữ màu vàng với ảnh. Nếu độ dài khác nhau, kiểm tra cả dòng.</p>}
+      {h.segments?.length > 0 && <details data-testid="segments">
+        <summary>Tách {h.segments.length} chữ · {h.segments.filter(s=>s.before!==s.after).length} thay đổi tự động</summary>
+        <p>Các ô theo chiều đọc. Chỉ đọc lại những vị trí chưa chắc chắn. Điểm kết hợp là điểm hỗ trợ, không phải xác suất.</p>
+        {h.segments.map(s=><div className="model-read" key={s.index}>
+          <b>{s.index+1} · {s.before}{s.before!==s.after && ' → '+s.after}</b>
+          <small>{s.isolated.server
+            ? 'V6 '+(s.isolated.medium.text||'∅')+' · V5 '+(s.isolated.server.text||'∅')
+            : 'Giữ chữ trên dòng'}</small>
+        </div>)}
+      </details>}
       <details data-testid="model-reads"><summary>Xem từng mô hình đọc gì</summary>
-        {h.reads.map(r=><div key={r.model} className="model-read"><small>{r.model==='medium'?'V6 Medium':'V5 Server'}</small><b>{r.text||'Trống'}</b></div>)}
+        {h.reads.map(r=><div key={r.model} className="model-read"><small>{r.model==='fusion'?'Kết hợp từng chữ':r.model==='medium'?'V6 Medium':'V5 Server'}</small><b>{r.text||'Trống'}</b></div>)}
       </details>
     </section>
   }

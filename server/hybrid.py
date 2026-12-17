@@ -101,8 +101,15 @@ def refine(medium, get_server, bgr, boxes, text, detail, huong, quad, manual):
     if not eligible(result) and not manual:
         detail["hybrid"] = dict(info, reason="fallback")
         return boxes, text, detail
+    from .glyph_fusion import fuse
+    info["segments"] = fuse(image, result, reads, rtl, medium, get_server)
+    info["crop_width"] = image.width
+    if reads[-1]["model"] == "fusion":
+        review = sorted(set(review) | {i for i, (a, b) in enumerate(zip(result, reads[-1]["text"])) if a != b})
+        result = reads[-1]["text"]
     raw = result[::-1] if rtl else result
     updated, _ = sap_thu_tu([dict(points=points, text=raw, score=None)], huong)
     updated[0]["doc_text"] = result
-    info["reason"] = "medium" if result == reads[0]["text"] else "server"
+    info["reason"] = "fusion" if reads[-1]["model"] == "fusion" else (
+        "medium" if result == reads[0]["text"] else "server")
     return updated, result, dict(status="voted", requested="hybrid", review=review, hybrid=info)

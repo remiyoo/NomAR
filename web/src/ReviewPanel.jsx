@@ -24,12 +24,12 @@ export function ModelChoices({ data, busy, onChoose }) {
   const rows = h?.reads?.filter(r => r.characters && r.text) ?? []
   if (!h?.points || !rows.length || (h.reason !== 'fallback' && new Set(rows.map(r => r.text)).size < 2)) return null
   return <section className="plaque model-options" data-testid="model-options">
-    <b>{h.reason === 'fallback' ? 'Các cách đọc chưa chắc chắn' : 'Hai mô hình đọc khác nhau'}</b>
+    <b>{h.reason === 'fallback' ? 'Các cách đọc chưa chắc chắn' : 'Các phương án đọc khác nhau'}</b>
     <p>So với ảnh gốc rồi chọn cả dòng. Phiên âm và nhãn ảnh sẽ đổi theo.</p>
     <div className="row wrap">{rows.map(row =>
       <button key={row.model} data-testid={'choose-'+row.model} disabled={busy}
         aria-pressed={(h.selected ?? h.reason) === row.model} onClick={() => onChoose(row.model)}>
-        {row.model === 'medium' ? 'V6 Medium' : 'V5 Server'} · <b>{row.text}</b>
+        {row.model === 'fusion' ? 'Kết hợp từng chữ' : row.model === 'medium' ? 'V6 Medium' : 'V5 Server'} · <b>{row.text}</b>
         <small>{row.phien_am}</small>
       </button>)}
       {h.selected && <button disabled={busy} data-testid="default-reading" onClick={() => onChoose(null)}>Dùng lại đề xuất</button>}

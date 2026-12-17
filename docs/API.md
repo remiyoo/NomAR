@@ -107,3 +107,9 @@ Trong hai chế độ plaque và precision, khi bộ tách nét không chọn đ
 ## Đối chiếu ký tự
 
 Chế độ `mode=ensemble` dùng cùng ảnh, tham số roi và hướng đọc như precision. Xem `/info` để kiểm tra cờ ensemble. Thiếu trọng số trả 422. Khi đã đối chiếu, plaque.status bằng voted. plaque.ensemble chứa base_text, base_status, reads (tên mô hình, biến thể, văn bản và điểm theo thứ tự đọc), scores và reason. Các điểm này là tín hiệu của mô hình, chưa hiệu chuẩn thành xác suất đúng. Hộp kết hợp có score bằng null. Trường review dùng chỉ số từ 0 theo thứ tự đọc. Trường hợp không có vùng hoặc không đủ bằng chứng, giữ phản hồi cơ sở và đặt plaque.ensemble.reason thành no_region hoặc insufficient_support. API cũ không bị buộc tải thêm trọng số khi chạy.
+
+## Hybrid trên ảnh tĩnh
+
+Gửi mode=hybrid cùng huong và ảnh, có thể thêm roi gồm 4 số của hình chữ nhật hoặc 8 số x,y của tứ giác lồi theo thứ tự trên trái, trên phải, dưới phải, dưới trái. Cần cờ hybrid trong /info. Khi không có vùng, reason là no_region. Khi dòng không hợp lệ và chưa chọn tay, reason là fallback và giữ kết quả cơ sở.
+
+Khi có dòng, plaque.hybrid.reason ghi medium, server hoặc fusion. reads lưu các phương án theo chiều đọc. Nếu có thay đổi tự động, phương án fusion bổ sung giữ nguyên các phương án gốc. Mỗi phần tử segments có index theo thứ tự đọc từ 0, span là khoảng ngang nửa mở theo pixel trên ảnh đã nắn, chiều rộng crop_width. before và after ghi chữ trước và sau đối chiếu. isolated rỗng nếu không đọc lại, nếu có chứa medium và server cùng text và scores. Điểm kết hợp là trung bình điểm hỗ trợ tốt nhất của mỗi mô hình, không phải xác suất. Giao diện có thể xuất thêm selected và automatic_text để phân biệt quyết định của người dùng. Chế độ full giữ hợp đồng cũ.
