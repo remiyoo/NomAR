@@ -131,7 +131,7 @@ def main(argv=None, client=None):
     info = client.info()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    partial = out / f"latency_{a.tag or 'run'}_partial.json"
+    partial = out / f".latency_{a.tag or 'run'}_partial.json"
     res = sweep(client, a.image, a.sizes, a.warmup, a.runs, a.huong,
                 on_size=lambda r: partial.write_text(json.dumps(r, ensure_ascii=False, indent=1), encoding="utf-8"))
     res = recompute_stats(res)

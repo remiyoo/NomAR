@@ -104,7 +104,7 @@ class PaddleBackend(OcrBackend):
     """
     name = "paddle"
 
-    def __init__(self, device=None, enable_mkldnn=False):
+    def __init__(self, device=None, enable_mkldnn=False, model_det=None, model_rec=None):
         import paddle  # noqa: WPS433 — nhập muộn để FakeBackend/test không cần Paddle
         import paddleocr
         from paddleocr import PaddleOCR
@@ -124,8 +124,8 @@ class PaddleBackend(OcrBackend):
             )
         self.enable_mkldnn = None if is_gpu else enable_mkldnn
         self.options = dict(
-            text_detection_model_name=MODEL_DET,
-            text_recognition_model_name=MODEL_REC,
+            text_detection_model_name=model_det or MODEL_DET,
+            text_recognition_model_name=model_rec or MODEL_REC,
             use_doc_orientation_classify=False,
             use_doc_unwarping=False,
             use_textline_orientation=False,
@@ -215,7 +215,8 @@ class PaddleBackend(OcrBackend):
             "paddle_version": paddle.__version__,
             "paddleocr_version": self._paddleocr.__version__,
             "python_version": platform.python_version(),
-            "models": {"detection": MODEL_DET, "recognition": MODEL_REC},
+            "models": {"detection": self.options["text_detection_model_name"],
+                       "recognition": self.options["text_recognition_model_name"]},
             "options": self.options,
             "enable_mkldnn": self.enable_mkldnn,
             "init_ms": self.init_ms,

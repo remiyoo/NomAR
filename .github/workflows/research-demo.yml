@@ -1,0 +1,83 @@
+name: Research demo E2E
+on:
+  push:
+    branches: [research/ocr-v6-exp09-demo]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            server
+            web
+            eval
+            scripts
+            docs
+            data/test-set/imgs/DVSKTT_ban_tuc_XIX_23a.jpg
+            pytest.ini
+          sparse-checkout-cone-mode: false
+          lfs: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install software test dependencies
+        run: |
+          python -m pip install -r server/requirements-dev.txt playwright
+          python -m playwright install --with-deps chromium
+      - name: Backend tests
+        run: python -m pytest -q
+      - name: Frontend tests and build
+        working-directory: web
+        run: |
+          npm ci
+          npm test
+          npm run lint
+          npm run build
+      - name: Start web
+        working-directory: web
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/nomar-web.log 2>&1 &
+      - name: Browser demo using MOCK
+        run: |
+          set -e
+          NOMAR_OCR_BACKEND=fake python -m uvicorn server.app:app --host 127.0.0.1 --port 8000 > /tmp/nomar-mock.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do curl -fs http://127.0.0.1:8000/health && break; sleep 1; done
+          curl -fs http://127.0.0.1:8000/info
+          python scripts/research_demo_e2e.py --out demo-evidence/mock
+      - name: Install official CPU OCR runtime
+        run: |
+          python -m pip install paddlepaddle==3.2.0 -i https://www.paddlepaddle.org.cn/packages/stable/cpu/
+          python -m pip install paddleocr==3.7.0 'numpy>=1.26,<2' opencv-contrib-python==4.10.0.84
+      - name: Browser demo using real OCR (CPU)
+        run: |
+          set -e
+          NOMAR_OCR_BACKEND=paddle NOMAR_DEVICE=cpu python -m uvicorn server.app:app --host 127.0.0.1 --port 8000 > /tmp/nomar-real.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 300); do
+            curl -fs http://127.0.0.1:8000/health && break
+            kill -0 "$pid" || { tail -100 /tmp/nomar-real.log; exit 1; }
+            sleep 2
+          done
+          curl -fs http://127.0.0.1:8000/info
+          python scripts/research_demo_e2e.py --real --out demo-evidence/real
+      - name: Save evidence
+        if: always()
+        run: |
+          mkdir -p demo-evidence
+          cp /tmp/nomar-*.log demo-evidence/ || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nomar-demo-evidence
+          path: demo-evidence/

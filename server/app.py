@@ -22,7 +22,8 @@ from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image, ImageOps
 
-from .ocr_backend import create_backend
+from .ocr_backend import create_backend, PaddleBackend
+from .research_profiles import PROFILES, columns_relaxed
 from .ordering import HUONG_HOP_LE, sap_thu_tu
 from .phien_am_service import PhienAmService, load_overrides, load_table
 
@@ -55,6 +56,9 @@ def create_app(backend=None, phien_am=None, max_upload_bytes=None, max_pixels=No
     # Chỉ serialize suy luận trong cùng process; không bảo đảm gì giữa nhiều process/worker.
     lock = threading.Lock()
     cache = {}
+    # Each requested model is loaded once, under the existing inference lock.
+    profile_backends = {"baseline": backend}
+    available_profiles = list(PROFILES) if isinstance(backend, PaddleBackend) or backend.mock else ["baseline"]
 
     @app.get("/health")
     def health():
@@ -65,6 +69,8 @@ def create_app(backend=None, phien_am=None, max_upload_bytes=None, max_pixels=No
         if "info" not in cache:
             cache["info"] = {
                 "api_version": API_VERSION,
+                "profiles": available_profiles,
+                "default_profile": "baseline",
                 **backend.info(),
                 "phien_am": phien_am.info(),
                 "limits": {"max_upload_bytes": max_upload_bytes, "max_pixels": max_pixels},
@@ -73,10 +79,15 @@ def create_app(backend=None, phien_am=None, max_upload_bytes=None, max_pixels=No
         return cache["info"]
 
     @app.post("/ocr")
-    def ocr(file: UploadFile = File(...), huong: str = Query("phai_sang_trai")):
+    def ocr(file: UploadFile = File(...), huong: str = Query("phai_sang_trai"),
+            profile: str = Query("baseline")):
         t_start = time.perf_counter()
         if huong not in HUONG_HOP_LE:
             raise HTTPException(422, f"huong phải là một trong {list(HUONG_HOP_LE)}")
+        if profile not in available_profiles:
+            raise HTTPException(422, "profile không được hỗ trợ")
+        if profile == "book" and huong != "phai_sang_trai":
+            raise HTTPException(422, "Chế độ sách cổ EXP-09 yêu cầu đọc phải sang trái")
         raw = file.file.read(max_upload_bytes + 1)
         if len(raw) > max_upload_bytes:
             raise HTTPException(413, f"Ảnh vượt quá {max_upload_bytes} byte")
@@ -97,14 +108,26 @@ def create_app(backend=None, phien_am=None, max_upload_bytes=None, max_pixels=No
 
         try:
             with lock:
+                if profile not in profile_backends:
+                    if backend.mock:
+                        profile_backends[profile] = backend
+                    else:
+                        det, rec = PROFILES[profile]
+                        profile_backends[profile] = PaddleBackend(device=backend.requested_device,
+                                                                 model_det=det, model_rec=rec)
+                active = profile_backends[profile]
                 t_inf = time.perf_counter()
-                raw_boxes = backend.predict(bgr)
+                raw_boxes = active.predict(bgr)
                 inference_ms = _ms(t_inf)
         except Exception:
             log.exception("Backend OCR lỗi")
             raise HTTPException(500, "Lỗi backend OCR") from None
 
-        boxes, text = sap_thu_tu(raw_boxes, huong)
+        if profile == "book":
+            boxes, text, order_reason = columns_relaxed(raw_boxes, sap_thu_tu)
+        else:
+            boxes, text = sap_thu_tu(raw_boxes, huong)
+            order_reason = "original_order"
         for b in boxes:
             b["points"] = [[round(x, 1), round(y, 1)] for x, y in b["points"]]
             b["phien_am"], b["phien_am_coverage"] = phien_am(b["doc_text"])
@@ -122,8 +145,12 @@ def create_app(backend=None, phien_am=None, max_upload_bytes=None, max_pixels=No
             "inference_ms": inference_ms,
             "server_ms": _ms(t_start),
             "time_unit": "ms",
-            "backend": backend.name,
-            "mock": backend.mock,
+            "backend": active.name,
+            "mock": active.mock,
+            "profile": profile,
+            "models": None if not isinstance(active, PaddleBackend) else {"detection": active.options["text_detection_model_name"],
+                                                 "recognition": active.options["text_recognition_model_name"]},
+            "order_reason": order_reason,
         }
 
     return app

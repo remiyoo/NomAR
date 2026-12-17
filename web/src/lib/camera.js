@@ -63,6 +63,13 @@ export async function captureFrame(video, maxSide) {
 export async function frameFromFile(file, maxSide) {
   const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' })
   const { w, h } = fitWithin(bmp.width, bmp.height, maxSide)
+  // In original-size upload mode, preserve the exact file bytes for fair OCR comparison.
+  // The browser and server both apply EXIF orientation; canvas is only needed for resized uploads.
+  if (maxSide === 0) {
+    const sourceW = bmp.width, sourceH = bmp.height
+    bmp.close()
+    return { blob: file, w, h, sourceW, sourceH }
+  }
   const canvas = document.createElement('canvas')
   canvas.width = w
   canvas.height = h
