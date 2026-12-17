@@ -9,8 +9,9 @@ export function normalizeBase(url) {
   return (url || '').trim().replace(/\/+$/, '')
 }
 
-export function ocrUrl(base, huong) {
-  return `${normalizeBase(base)}/ocr?huong=${encodeURIComponent(huong)}`
+export function ocrUrl(base, huong, profile = 'baseline') {
+  const suffix = profile === 'baseline' ? '' : `&profile=${encodeURIComponent(profile)}`
+  return `${normalizeBase(base)}/ocr?huong=${encodeURIComponent(huong)}${suffix}`
 }
 
 // request_total_ms: đo phía client từ lúc gửi đến lúc đọc xong JSON.
@@ -60,7 +61,7 @@ async function readDetail(res) {
 }
 
 // Gửi đúng `blob` (frame đã chụp) và trả { data, timings }. Ném Error có `.userMessage` tiếng Việt.
-export async function postFrame({ base, huong, blob, signal, timeoutMs = 120000, fetchImpl = fetch, now = () => performance.now() }) {
+export async function postFrame({ base, huong, profile = 'baseline', blob, signal, timeoutMs = 120000, fetchImpl = fetch, now = () => performance.now() }) {
   const ctl = new AbortController()
   const onAbort = () => ctl.abort()
   if (signal) signal.addEventListener('abort', onAbort)
@@ -73,7 +74,7 @@ export async function postFrame({ base, huong, blob, signal, timeoutMs = 120000,
   fd.append('file', blob, 'frame.jpg')
   const t0 = now()
   try {
-    const res = await fetchImpl(ocrUrl(base, huong), { method: 'POST', body: fd, signal: ctl.signal })
+    const res = await fetchImpl(ocrUrl(base, huong, profile), { method: 'POST', body: fd, signal: ctl.signal })
     if (!res.ok) {
       const err = new Error(`HTTP ${res.status}`)
       err.userMessage = describeHttpError(res.status, await readDetail(res))
@@ -84,6 +85,11 @@ export async function postFrame({ base, huong, blob, signal, timeoutMs = 120000,
     if (!Array.isArray(data.boxes)) {
       const err = new Error('invalid response')
       err.userMessage = 'Phản hồi của server không đúng định dạng (thiếu "boxes").'
+      throw err
+    }
+    if (profile !== 'baseline' && data.profile !== profile) {
+      const err = new Error('profile mismatch')
+      err.userMessage = 'Server chưa xác nhận chế độ OCR được chọn.'
       throw err
     }
     return { data, timings: computeTimings(total, data) }
