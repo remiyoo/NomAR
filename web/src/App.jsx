@@ -24,7 +24,7 @@ export default function App() {
   const [serverInfo, setServerInfo] = useState(null)
   const [huong, setHuong] = useState('phai_sang_trai')
   const [profile, setProfile] = useState('baseline')
-  const [maxSide, setMaxSide] = useState(1280)
+  const [maxSide, setMaxSide] = useState(0)
   const [facing, setFacing] = useState('environment')
   const [cam, setCam] = useState({ state: 'off', message: '' })
   const [permission, setPermission] = useState('không rõ')
