@@ -1,0 +1,74 @@
+{
+  "status": "SMOKE",
+  "model": "PP-OCRv5_server_rec",
+  "device": "gpu:0",
+  "paddle_version": "3.3.1",
+  "paddleocr_version": "3.8.0",
+  "gpu_process_memory_mib": 828,
+  "label_status": "UNVERIFIED",
+  "manifest_sha256": "43513dbad8ca1ee9416f1313a06652eb96bdfd38067c63a994c88b93a8170233",
+  "seed": 42,
+  "pages": 20,
+  "expected_regions": 284,
+  "crop_source": "ground_truth",
+  "rotation": "90 CCW if height/width >= 1.5",
+  "overall": {
+    "regions": 284,
+    "characters": 2856,
+    "edit_distance": 927,
+    "cer_raw": 0.3245798319327731,
+    "exact_match": 0.05985915492957746
+  },
+  "by_group": {
+    "DVSKTT-1 Quyen thu": {
+      "regions": 21,
+      "characters": 198,
+      "edit_distance": 47,
+      "cer_raw": 0.23737373737373738,
+      "exact_match": 0.19047619047619047
+    },
+    "DVSKTT-2 Ngoai ky toan thu": {
+      "regions": 2,
+      "characters": 17,
+      "edit_distance": 1,
+      "cer_raw": 0.058823529411764705,
+      "exact_match": 0.5
+    },
+    "DVSKTT-3 Ban ky toan thu": {
+      "regions": 59,
+      "characters": 923,
+      "edit_distance": 194,
+      "cer_raw": 0.21018418201516792,
+      "exact_match": 0.06779661016949153
+    },
+    "DVSKTT-4 Ban ky thuc luc": {
+      "regions": 33,
+      "characters": 314,
+      "edit_distance": 84,
+      "cer_raw": 0.267515923566879,
+      "exact_match": 0.15151515151515152
+    },
+    "DVSKTT-5 Ban ky tuc bien": {
+      "regions": 33,
+      "characters": 452,
+      "edit_distance": 86,
+      "cer_raw": 0.1902654867256637,
+      "exact_match": 0.09090909090909091
+    },
+    "Tale of Kieu 1866": {
+      "regions": 96,
+      "characters": 672,
+      "edit_distance": 346,
+      "cer_raw": 0.5148809523809523,
+      "exact_match": 0.0
+    },
+    "Tale of Kieu 1872": {
+      "regions": 40,
+      "characters": 280,
+      "edit_distance": 169,
+      "cer_raw": 0.6035714285714285,
+      "exact_match": 0.0
+    }
+  },
+  "problems": []
+}

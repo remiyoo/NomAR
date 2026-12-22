@@ -37,3 +37,46 @@ Quy tắc: mỗi cấu hình một bảng riêng; warm-up ≥ 2 lượt/kích th
 - **jitter**: độ lệch chuẩn dịch chuyển tâm giữa khung liên tiếp, chỉ diễn giải trên cảnh tĩnh. Kết quả 0,001 px chỉ phản ánh thuật toán với nhiễu giả lập.
 - **Hợp nhất văn bản**: tỷ lệ khung hiển thị đúng chữ (văn bản đa số theo track) so với văn bản kết quả mới nhất.
 - Mọi số theo dõi hiện là **SYNTHETIC** (ground truth biến đổi đã biết). Không được gọi là tracking accuracy trên video thật khi chưa có ground truth thật.
+
+## Đánh giá mở rộng trên NomNaOCR Validation
+
+### Text Detection
+
+- Sử dụng 594 ảnh gốc và đầu ra dt_polys.
+- IoU được tính trên hình chữ nhật bao của polygon.
+- Ngưỡng ghép cặp IoU >= 0,5.
+- Ghép cặp một-một tham lam theo IoU giảm dần.
+- Precision, Recall và F1 được tổng hợp micro.
+- Mean IoU chỉ tính trên các cặp ghép thành công.
+
+Annotation có transcription ### được bỏ qua.
+Prediction chỉ khớp vùng bỏ qua và không khớp GT hợp lệ
+không được tính là False Positive.
+
+### Text Recognition
+
+- Sử dụng 7.768 vùng chữ được cắt trực tiếp theo GT.
+- Mô hình PP-OCRv5_server_rec.
+- Xoay vùng chữ 90 độ ngược chiều kim đồng hồ nếu
+  tỷ lệ chiều cao/chiều rộng >= 1,5.
+- CER raw là tổng edit distance chia tổng số ký tự GT.
+- Exact Match là tỷ lệ vùng chữ được nhận dạng
+  chính xác toàn bộ.
+
+Thực nghiệm này loại trừ ảnh hưởng của Text Detection
+và Reading Order cấp trang.
+
+### End-to-end OCR
+
+- Đầu vào là 594 ảnh nguyên bản.
+- Thực hiện Detection, Recognition và Reading Order.
+- Sử dụng quy tắc đọc từ phải sang trái hiện tại.
+- Ground truth được nối theo thứ tự annotation nguồn.
+- CER raw là chỉ số chính.
+- CER normalized được báo cáo riêng.
+- Áp dụng quy tắc bỏ qua prediction chỉ khớp vùng ###.
+- Báo cáo thêm CER khi giữ toàn bộ prediction và CER
+  trên tập 566 ảnh không chứa vùng bỏ qua.
+
+Các benchmark sử dụng cùng một manifest.
+Không sử dụng tập validation để fine-tuning.

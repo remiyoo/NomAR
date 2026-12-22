@@ -82,3 +82,36 @@
 - Fine-tune OCR.
 - Triển khai trên di động.
 - AR nâng cao và tái dựng 3D.
+
+## Hạn chế của benchmark NomNaOCR mở rộng
+
+- Ground truth được lấy từ NomNaOCR và chưa được
+  kiểm chứng thủ công độc lập về nội dung (UNVERIFIED).
+
+- Mô hình PP-OCRv5 chưa được fine-tune chuyên biệt
+  cho chữ Nôm trong thực nghiệm này.
+
+- Detector gặp khó khăn trên một số nhóm văn bản,
+  đặc biệt là Truyện Kiều 1872, với F1-score 1,05%.
+
+- Recognition trên các tác phẩm chữ Nôm có CER
+  cao hơn trên nhóm Đại Việt sử ký toàn thư.
+
+- IoU sử dụng hình chữ nhật bao thay vì polygon IoU.
+
+- Recognition sử dụng vùng chữ GT và quy tắc xoay
+  cố định, do đó chưa phản ánh đầy đủ lỗi định vị
+  vùng chữ trong điều kiện thực tế.
+
+- CER End-to-end chịu ảnh hưởng kết hợp của Detection,
+  Recognition và Reading Order.
+
+- Cấu hình chuẩn hóa chỉ giữ ký tự Hán có thể loại bỏ
+  các ký tự Nôm thuộc vùng Unicode Private Use Area.
+  CER raw được giữ làm chỉ số chính.
+
+- Chưa thực hiện Error Analysis chuyên sâu,
+  tối ưu ngưỡng Detection hoặc fine-tuning.
+
+- Các thực nghiệm mở rộng tập trung vào chất lượng OCR.
+  Chưa đo lại độ trễ API và hiệu năng Live AR.

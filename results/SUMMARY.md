@@ -185,3 +185,103 @@ Với bộ phát hiện nhiễu ±3 px: live_full center err TB **0,95 px**, p95
 - Lần chạy lại sau khi sửa lỗi overlay (`eval_tracking_2026-12-14T1237`) cho kết quả trùng khớp lần chạy gốc (`…T1219`).
 
 Ý nghĩa: bù trễ là phần đóng góp lớn nhất (≈ 11,9 px → 0,04 px trong điều kiện lý tưởng). Các con số này chỉ đúng với chuyển động đã mô phỏng; chưa đo trên camera cầm tay thật (xem R3 và `docs/LIVE_AR_GATE.md`).
+
+## 8. Mở rộng benchmark trên NomNaOCR Validation
+
+### 8.1. Dữ liệu và môi trường
+
+- Nguồn: data/NomNaOCR/Pages/PaddleOCR-Validate.txt.
+- 594 trang thuộc 9 nhóm dữ liệu.
+- 7.903 annotation, trong đó 135 vùng bị bỏ qua (###).
+- 7.768 vùng chữ hợp lệ.
+- 90.482 ký tự ground truth.
+- Không phát hiện ảnh lỗi hoặc trùng nội dung byte với tập train và test cũ.
+- Trạng thái nhãn: UNVERIFIED.
+- GPU: NVIDIA Tesla T4.
+- PaddlePaddle 3.3.1, PaddleOCR 3.8.0.
+- Detection: PP-OCRv5_server_det.
+- Recognition: PP-OCRv5_server_rec.
+
+Cả ba thực nghiệm đều hoàn thành trên GPU, không có lỗi thực thi
+và sử dụng cùng một manifest.
+
+### 8.2. Kết quả Detection
+
+Nguồn: results/detection_full/summary.json.
+
+| Chỉ số | Kết quả |
+|---|---:|
+| Số ảnh | 594 |
+| Ground truth boxes hợp lệ | 7768 |
+| Predicted boxes được tính | 7271 |
+| True Positive | 5380 |
+| False Positive | 1891 |
+| False Negative | 2388 |
+| Precision | 73,99% |
+| Recall | 69,26% |
+| F1-score | 71,55% |
+| Mean IoU (cặp ghép) | 0,7755 |
+
+Detection sử dụng đầu ra dt_polys, ngưỡng IoU >= 0,5
+và ghép cặp một-một trên hình chữ nhật bao.
+
+### 8.3. Kết quả Recognition
+
+Nguồn: results/recognition_full/summary.json.
+
+| Chỉ số | Kết quả |
+|---|---:|
+| Số vùng chữ | 7768 |
+| Số ký tự GT | 90482 |
+| Edit Distance | 26756 |
+| CER raw | 29,57% |
+| Exact Match | 7,34% |
+
+Recognition được thực hiện trên các vùng chữ cắt theo ground truth.
+
+### 8.4. Kết quả End-to-end OCR
+
+Nguồn: results/e2e_full/summary.json.
+
+| Chỉ số | Kết quả |
+|---|---:|
+| Số ảnh | 594 |
+| Số ký tự GT | 90482 |
+| Edit Distance | 35305 |
+| CER raw | 39,02% |
+| CER NFKC + bỏ khoảng trắng | 39,02% |
+| CER nfkc_ws_han | 38,36% |
+| CER nfkc_ws_han_s2t | 36,09% |
+| CER giữ toàn bộ prediction | 39,30% |
+| CER trên 566 ảnh không có vùng bỏ qua | 38,73% |
+
+CER raw chính sử dụng quy tắc loại trừ prediction chỉ khớp
+vùng annotation ###.
+
+### 8.5. Kết quả theo nhóm
+
+| Nhóm | Detection F1 | Recognition CER | End-to-end CER |
+|---|---:|---:|---:|
+| DVSKTT-1 | 61,83% | 23,07% | 40,09% |
+| DVSKTT-2 | 68,12% | 29,42% | 41,09% |
+| DVSKTT-3 | 86,36% | 22,76% | 26,94% |
+| DVSKTT-4 | 84,65% | 25,11% | 29,50% |
+| DVSKTT-5 | 81,91% | 23,47% | 28,50% |
+| Lục Vân Tiên | 51,75% | 50,78% | 82,95% |
+| Truyện Kiều 1866 | 52,11% | 51,13% | 80,65% |
+| Truyện Kiều 1871 | 68,38% | 56,44% | 79,95% |
+| Truyện Kiều 1872 | 1,05% | 60,87% | 95,00% |
+| Tổng (micro) | 71,55% | 29,57% | 39,02% |
+
+### 8.6. Nhận xét
+
+- Tập dữ liệu mở rộng có quy mô và độ đa dạng lớn hơn
+  tập đánh giá trước đây.
+- Recognition đạt kết quả tốt hơn trên các nhóm
+  Đại Việt sử ký toàn thư so với các tác phẩm chữ Nôm.
+- Truyện Kiều 1872 có kết quả Detection rất thấp.
+- CER End-to-end cao hơn CER Recognition độc lập
+  9,45 điểm phần trăm.
+- Không so sánh trực tiếp với baseline cũ để kết luận
+  mô hình cải thiện hoặc suy giảm do khác dữ liệu
+  và phương pháp đánh giá.
