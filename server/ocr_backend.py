@@ -192,6 +192,23 @@ class PaddleBackend(OcrBackend):
             for p, t, s in zip(polys, texts, scores)
         ]
 
+    def detect_polygons(self, bgr):
+        """Return detection polygons before recognition filtering."""
+
+        results = self._ocr.predict(
+            np.ascontiguousarray(bgr)
+        )
+
+        if not results:
+            raise RuntimeError("PaddleOCR returned no result")
+
+        result = results[0]
+
+        return [
+            np.asarray(poly, dtype=float).tolist()
+            for poly in result["dt_polys"]
+        ]    
+    
     def info(self):
         paddle = self._paddle
         is_gpu = self.requested_device.startswith("gpu")
