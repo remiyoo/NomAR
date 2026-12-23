@@ -1,0 +1,62 @@
+{
+  "model": "erax-ai/EraX-Translator-V1.0",
+  "expected_runs": 80,
+  "successful_runs": 80,
+  "success_rate": 1.0,
+  "warmup_per_sample": 3,
+  "summary": [
+    {
+      "source": "飲水思源",
+      "source_chars": 4,
+      "successful_runs": 20,
+      "inference_p50_ms": 703.94,
+      "inference_p95_ms": 741.38,
+      "request_p50_ms": 709.74,
+      "request_p95_ms": 747.29,
+      "input_tokens_mean": 68.0,
+      "output_tokens_mean": 6.0,
+      "tokens_per_second_mean": 8.44,
+      "truncated_runs": 0
+    },
+    {
+      "source": "國以民為本。",
+      "source_chars": 6,
+      "successful_runs": 20,
+      "inference_p50_ms": 834.36,
+      "inference_p95_ms": 848.51,
+      "request_p50_ms": 840.12,
+      "request_p95_ms": 854.56,
+      "input_tokens_mean": 70.0,
+      "output_tokens_mean": 8.0,
+      "tokens_per_second_mean": 9.57,
+      "truncated_runs": 0
+    },
+    {
+      "source": "有朋自遠方來，不亦樂乎。",
+      "source_chars": 12,
+      "successful_runs": 20,
+      "inference_p50_ms": 1166.99,
+      "inference_p95_ms": 1192.63,
+      "request_p50_ms": 1172.58,
+      "request_p95_ms": 1198.61,
+      "input_tokens_mean": 76.0,
+      "output_tokens_mean": 13.0,
+      "tokens_per_second_mean": 11.1,
+      "truncated_runs": 0
+    },
+    {
+      "source": "學而不思則罔，思而不學則殆。",
+      "source_chars": 14,
+      "successful_runs": 20,
+      "inference_p50_ms": 1652.57,
+      "inference_p95_ms": 1699.55,
+      "request_p50_ms": 1658.28,
+      "request_p95_ms": 1705.34,
+      "input_tokens_mean": 76.0,
+      "output_tokens_mean": 20.0,
+      "tokens_per_second_mean": 12.06,
+      "truncated_runs": 0
+    }
+  ],
+  "problems": []
+}

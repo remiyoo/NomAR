@@ -1,4 +1,4 @@
-# LIMITATIONS — giới hạn đã biết và hạng mục hoãn (bản cuối, 14/12/2026)
+# LIMITATIONS — giới hạn đã biết và hạng mục hoãn (cập nhật 24/12/2026)
 
 ## 1. Đã xác minh (có bằng chứng)
 - Suy luận PaddleOCR PP-OCRv5 trên Tesla T4 (Kaggle), `actual_device: gpu:0`, không MOCK — artifact `results/evidence/r1_kaggle_tesla_t4_20261214/`, `docs/R1_VERIFICATION.md`.
@@ -10,7 +10,7 @@
 - Agent không tự chạy trình duyệt hay camera vật lý. Mọi kết luận về giao diện là xác nhận của người.
 - Chưa có clip video thật; chưa đo accuracy theo dõi trên video thật; chưa đo jitter trên camera thật.
 - Môi trường của R2 (thiết bị, trình duyệt) không được ghi. Môi trường R3 được ghi đầy đủ.
-- Chưa có log `nvidia-smi` nguyên văn trong lúc suy luận; xác minh GPU dựa trên bộ nhớ GPU và PID (heuristic, không dùng profiler).
+- Phiên OCR ban đầu chưa có log nvidia-smi trong lúc suy luận; phiên Dual GPU có snapshot nvidia_smi_dual.txt và đối chiếu PID/UUID; không có profiler hoặc đo VRAM đỉnh.
 - Phiên GPU là **Kaggle**, không phải Colab.
 - `/info` không trả git SHA; việc server chạy đúng commit `07a09d1f` được suy ra từ bằng chứng khởi động, không kiểm trực tiếp qua API.
 - Không có số CPU để đối chiếu với GPU; không tuyên bố tăng tốc.
@@ -62,13 +62,13 @@
 ## 9. Backend và vận hành
 - Khóa suy luận trong một process; một worker. Chưa kiểm tải đồng thời có kiểm soát trên GPU.
 - PaddleOCR 3.8.0 từng tự chuyển GPU→CPU kèm cảnh báo; `PaddleBackend` chặn hành vi này và đã kiểm trên runtime thật (không xảy ra fallback).
-- Hai GPU T4 có sẵn nhưng chỉ dùng `gpu:0`.
+- Phiên OCR ban đầu chỉ dùng GPU 0. Phiên Dual GPU sau đó đã kiểm PID/UUID: OCR GPU vật lý 0, EraX GPU vật lý 1 (mỗi process thấy GPU logic 0). Chưa benchmark tải đồng thời nhiều người dùng.
 - CORS mặc định `*` (API không dùng cookie). Nên siết khi triển khai thật.
 - Ảnh nguồn trong repo nhỏ (≤ 1000 px): cỡ 1024/1280 trong benchmark là phóng to ảnh.
 - `npm audit`: 0 lỗ hổng sau `npm audit fix` không phá vỡ. `pip-audit` chưa chạy.
 
 ## 10. Lỗi nhỏ đã biết (không chặn demo)
-- Cờ `busyRef` trong `LiveAR.jsx` có thể bị xóa muộn khi một phiên bị dừng rồi bật lại trong lúc một yêu cầu cũ chưa hoàn tất. Khi đó có thể có hai yêu cầu cùng lúc; yêu cầu cũ đã bị hủy khi dừng nên ảnh hưởng giới hạn. Không tái hiện được trong thử nghiệm.
+- Mốc trước tích hợp EraX từng ghi nhận race có thể xảy ra với busyRef khi dừng/bật nhanh. Code tích hợp mới kiểm tra controller và chỉ giải phóng slot của request tương ứng; cần kiểm lại trường hợp dừng/bật nhanh trong kiểm thử cuối, chưa có kết quả stress test.
 - Lớp preview canvas trong Live AR dùng lớp CSS chung với snapshot; tỷ lệ hiển thị trên viewport rất cao chưa được đo riêng ngoài kiểm tra của người.
 
 ## 11. Hạng mục hoãn (Deferred work — không thuộc phạm vi đóng băng)
@@ -115,3 +115,15 @@
 
 - Các thực nghiệm mở rộng tập trung vào chất lượng OCR.
   Chưa đo lại độ trễ API và hiệu năng Live AR.
+
+## Hạn chế của EraX và pipeline dịch (2026-12-24)
+
+- Dịch nghĩa Hán thường thành phiên âm Hán–Việt; chưa tối ưu prompt, fine-tune hay so sánh mô hình khác. Không khẳng định mọi kết quả là bản dịch nghĩa đúng.
+- Nôm → Quốc ngữ là phiên đọc, không đồng nhất với dịch nghĩa Hán. 50 dòng từ tác phẩm phổ biến có thể đã xuất hiện khi tiền huấn luyện; không có bằng chứng loại trừ trùng dữ liệu huấn luyện.
+- Nhãn Nôm từ dataset chưa được kiểm tra độc lập (DATASET_UNVERIFIED); 5 tham chiếu có số thứ tự dòng, giữ nguyên số liệu chính. Nhóm có PUA có kết quả thấp hơn nhưng nội dung/nhãn khác nhau, chưa chứng minh quan hệ nhân quả.
+- 18 tham chiếu Hán là AI_DRAFT, chưa kiểm định chuyên gia; 5 mẫu thiếu ngữ cảnh bị loại trước đánh giá. Metric tương đồng bề mặt không đo đầy đủ tính đúng nghĩa. Nhóm DVSKTT rất nhỏ.
+- OCR errors lan truyền xuống EraX; ký tự hiếm, PUA, giản/phồn, lỗi sắp xếp và ký tự thiếu/thừa làm giảm kết quả. Benchmark 50 vùng chữ có crop GT; không phải toàn trang. 11 hoành phi là tập con; 7 câu DVSKTT chưa căn chỉnh ảnh nên không có end-to-end.
+- Độ trễ EraX chỉ đo 4 câu ngắn qua proxy nội bộ, không đo chất lượng phục vụ nhiều người, không đo p95 của toàn Live AR sau tích hợp.
+- Live AR chờ 2 kết quả OCR liên tiếp giống nhau; có thể chờ lâu hoặc không dịch nếu OCR dao động. Cache tối đa 100 mục trong phiên, không chia sẻ với Snapshot. Một yêu cầu đang xử lý trong bộ điều phối Live AR; không phải bảo đảm một request trên toàn hệ thống.
+- Giới hạn 500 ký tự request, 1024 input token, 128 output token; nội dung dài và bị cắt ngắn cần xử lý riêng. Dịch qua tunnel tạm thời, API công khai không xác thực; chỉ dùng demo, không triển khai production như hiện trạng.
+- Launcher Dual GPU cập nhật cần xác nhận chạy trên runtime mới; giữ lại notebook OCR-only. Không tự fallback CPU cho EraX.
