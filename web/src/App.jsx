@@ -6,6 +6,7 @@ import { HUONG_OPTIONS, fetchJson, normalizeBase, postFrame } from './lib/api.js
 import {
   cameraSupport, captureFrame, explainCameraError, frameFromFile, startStream, stopStream,
 } from './lib/camera.js'
+import TranslationPanel from './TranslationPanel.jsx'
 
 // URL mặc định lấy từ biến môi trường build (không commit URL tunnel). Xem web/.env.example.
 const DEFAULT_API = import.meta.env.VITE_DEFAULT_API_URL ?? ''
@@ -240,8 +241,8 @@ export default function App() {
 
   const modeSwitch = (
     <div className="row wrap" data-testid="mode-switch">
-      <button className={mode === 'snapshot' ? 'primary' : ''} onClick={() => switchMode('snapshot')}>Chụp ảnh (ổn định)</button>
-      <button className={mode === 'live' ? 'primary' : ''} onClick={() => switchMode('live')} data-testid="mode-live">Live AR (thử nghiệm)</button>
+      <button className={mode === 'snapshot' ? 'primary' : ''} onClick={() => switchMode('snapshot')}>Chụp ảnh</button>
+      <button className={mode === 'live' ? 'primary' : ''} onClick={() => switchMode('live')} data-testid="mode-live">Live AR</button>
     </div>
   )
 
@@ -370,6 +371,13 @@ export default function App() {
             {typeof data.phien_am_coverage === 'number' ? `${(data.phien_am_coverage * 100).toFixed(0)}%` : 'n/a'}{' '}
             <small>(số chữ Hán tra được trong bảng, không phải độ chính xác)</small>
           </p>
+          {!data.mock && (
+            <TranslationPanel
+              key={JSON.stringify([base, frame.id, data.text])}
+              base={base}
+              text={data.text}
+            />
+          )}
           <p data-testid="timings">
             <b>Trên server:</b> suy luận {shown.timings.inference_ms ?? '?'} ms · server_ms {shown.timings.server_ms ?? '?'} ms<br />
             <b>Tổng gửi → nhận (request_total_ms):</b> {shown.timings.request_total_ms} ms<br />
