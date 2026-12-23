@@ -25,6 +25,7 @@ from PIL import Image, ImageOps
 from .ocr_backend import create_backend
 from .ordering import HUONG_HOP_LE, sap_thu_tu
 from .phien_am_service import PhienAmService, load_overrides, load_table
+from .translation_proxy import create_translation_router
 
 API_VERSION = "1"
 HERE = Path(__file__).resolve().parent
@@ -51,6 +52,11 @@ def create_app(backend=None, phien_am=None, max_upload_bytes=None, max_pixels=No
     origins = cors_origins or [o.strip() for o in os.environ.get("NOMAR_CORS_ORIGINS", "*").split(",") if o.strip()]
 
     app = FastAPI(title="NomAR OCR", version=API_VERSION)
+    app.include_router(
+        create_translation_router(
+            os.environ.get("NOMAR_TRANSLATION_URL")
+        )
+    )
     app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["*"], allow_headers=["*"])
     # Chỉ serialize suy luận trong cùng process; không bảo đảm gì giữa nhiều process/worker.
     lock = threading.Lock()
