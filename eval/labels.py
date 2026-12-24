@@ -130,3 +130,43 @@ def check_group_split(records):
         if len(splits) > 1:
             problems.append(f"Rò rỉ split: nhóm {g} nằm ở nhiều split {sorted(splits)}")
     return problems
+
+def iter_nomna_pages(path):
+    """Đọc annotation cấp trang của NomNaOCR.
+
+    Trả về từng cặp (image_path, annotations).
+    Giữ nguyên transcription và polygon gốc.
+    """
+    path = Path(path)
+    seen = set()
+
+    for n, line in enumerate(
+        path.read_text(encoding="utf-8-sig").splitlines(), 1
+    ):
+        if not line.strip():
+            continue
+
+        rel, raw = line.split("\t", 1)
+        image = path.parent / rel
+
+        if image in seen:
+            raise ValueError(f"Dòng {n}: ảnh trùng {rel}")
+
+        seen.add(image)
+
+        if not image.is_file():
+            raise FileNotFoundError(image)
+
+        anns = json.loads(raw)
+
+        if not isinstance(anns, list) or not anns:
+            raise ValueError(f"Dòng {n}: nhãn không hợp lệ")
+
+        for a in anns:
+            if (
+                not isinstance(a.get("transcription"), str)
+                or len(a["points"]) != 4
+            ):
+                raise ValueError(f"Dòng {n}: lỗi annotation")
+
+        yield image, anns

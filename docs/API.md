@@ -1,6 +1,6 @@
 # API — hợp đồng server NomAR (phiên bản `api_version: "1"`)
 
-Nguồn sự thật: `server/app.py`, kiểm bằng `server/tests/test_api.py`. Hợp đồng cũ (notebook `nom_ar_demo.ipynb`) được giữ nguyên;
+Nguồn sự thật: `server/app.py`, `server/translation_proxy.py`, `server/translation_app.py`, `server/translation_backend.py`; kiểm bằng các test tương ứng trong `server/tests/`. Hợp đồng cũ (notebook `nom_ar_demo.ipynb`) được giữ nguyên;
 phiên bản này **chỉ thêm** trường và endpoint, nên `web/` hiện tại và `scripts/video_demo.py` không bị phá.
 
 Server chạy: `uvicorn server.app:app --host 0.0.0.0 --port 8000` (từ thư mục gốc repo).
@@ -97,3 +97,42 @@ Nguồn Unihan `kVietnamese`, lấy **âm đầu tiên**; giản thể→phồn 
 ## Đồng thời
 
 Mỗi process serialize `backend.predict` bằng một `threading.Lock`. Không có bảo đảm gì giữa nhiều process/worker; chạy một worker.
+
+
+## API dịch EraX (bổ sung, không thay đổi /ocr)
+
+Frontend gọi cùng base URL của OCR. Server chính chuyển tiếp tới EraX qua NOMAR_TRANSLATION_URL (ví dụ http://127.0.0.1:8001); không mở tunnel trực tiếp tới dịch vụ EraX. Nếu chưa cấu hình, proxy trả 503.
+
+### GET /translate/info
+
+Proxy lấy /info của dịch vụ EraX. Các trường đã quan sát: model, revision, device, gpu, dtype, attention, torch_version, transformers_version, load_seconds, max_input_tokens, max_new_tokens. CUDA_VISIBLE_DEVICES=1 làm GPU vật lý 1 xuất hiện dưới tên cuda:0 trong process dịch.
+
+### POST /translate
+
+Request JSON:
+
+```json
+{"text":"飲水思源"}
+```
+
+text: 1–500 ký tự, strip trước khi chuyển tiếp, không chấp nhận chuỗi trắng. Ví dụ response đã quan sát:
+
+```json
+{
+  "source": "飲水思源",
+  "translation": "Uống nước nhớ nguồn",
+  "model": "erax-ai/EraX-Translator-V1.0",
+  "latency_ms": 786.16,
+  "input_tokens": 68,
+  "output_tokens": 6,
+  "truncated": false
+}
+```
+
+truncated=true cảnh báo kết quả có thể chưa đầy đủ. latency_ms là thời gian suy luận EraX, không gồm tunnel hoặc OCR. Proxy kiểm source khớp văn bản đã strip và translation không rỗng. Lỗi proxy: 422 input không hợp lệ; 503 chưa cấu hình hoặc dịch vụ không sẵn sàng; 504 timeout; 502 lỗi/phản hồi dịch không hợp lệ. Timeout upstream connect 3 s, read 90 s.
+
+### Cách chạy hai process
+
+- OCR: server.app:app, port 8000, CUDA_VISIBLE_DEVICES=0, NOMAR_OCR_BACKEND=paddle, NOMAR_DEVICE=gpu:0, NOMAR_TRANSLATION_URL=http://127.0.0.1:8001.
+- EraX: server.translation_app:app, port 8001, CUDA_VISIBLE_DEVICES=1. /health, /info và /translate nội bộ. Một GPU riêng, không mở port public.
+- Dùng một tunnel tới 8000; Snapshot gọi dịch theo yêu cầu, Live AR gọi bất đồng bộ sau khi OCR ổn định. Cache ở client Live AR, không phải cache API. OCR không phụ thuộc việc dịch thành công.

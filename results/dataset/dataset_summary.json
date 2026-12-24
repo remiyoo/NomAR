@@ -1,0 +1,67 @@
+{
+  "source": "data/NomNaOCR/Pages/PaddleOCR-Validate.txt",
+  "source_sha256": "112be76716abf19762aa0806804e844a7ef5f31f5576e4ee06963b3aca02610e",
+  "split": "validation",
+  "label_status": "UNVERIFIED",
+  "statistics": {
+    "missing_train_images": 0,
+    "images": 594,
+    "annotations": 7903,
+    "usable_annotations": 7768,
+    "ignored": 135
+  },
+  "groups": {
+    "DVSKTT-1 Quyen thu": {
+      "images": 21,
+      "annotations": 319,
+      "usable_annotations": 211,
+      "ignored": 108
+    },
+    "DVSKTT-2 Ngoai ky toan thu": {
+      "images": 36,
+      "annotations": 561,
+      "usable_annotations": 560,
+      "ignored": 1
+    },
+    "DVSKTT-3 Ban ky toan thu": {
+      "images": 187,
+      "annotations": 1995,
+      "usable_annotations": 1990,
+      "ignored": 5
+    },
+    "DVSKTT-4 Ban ky thuc luc": {
+      "images": 158,
+      "annotations": 1747,
+      "usable_annotations": 1739,
+      "ignored": 8
+    },
+    "DVSKTT-5 Ban ky tuc bien": {
+      "images": 90,
+      "annotations": 1049,
+      "usable_annotations": 1037,
+      "ignored": 12
+    },
+    "Luc Van Tien": {
+      "images": 21,
+      "annotations": 420,
+      "usable_annotations": 419,
+      "ignored": 1
+    },
+    "Tale of Kieu 1866": {
+      "images": 20,
+      "annotations": 480,
+      "usable_annotations": 480
+    },
+    "Tale of Kieu 1871": {
+      "images": 28,
+      "annotations": 672,
+      "usable_annotations": 672
+    },
+    "Tale of Kieu 1872": {
+      "images": 33,
+      "annotations": 660,
+      "usable_annotations": 660
+    }
+  },
+  "n_problems": 0
+}

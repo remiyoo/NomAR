@@ -1,0 +1,41 @@
+{
+  "status": "SMOKE",
+  "model": "erax-ai/EraX-Translator-V1.0",
+  "mode": "translation_only",
+  "reference_status": "DATASET_UNVERIFIED",
+  "sacrebleu_version": "2.6.0",
+  "expected_samples": 3,
+  "successful_samples": 3,
+  "success_rate": 1.0,
+  "overall": {
+    "samples": 3,
+    "cer": 0.05154639175257732,
+    "wer": 0.09090909090909091,
+    "exact_match": 0.6666666666666666,
+    "bleu": 78.59226809813748,
+    "chrf": 91.45897177832342,
+    "truncated": 0
+  },
+  "by_group": {
+    "Luc Van Tien": {
+      "samples": 3,
+      "cer": 0.05154639175257732,
+      "wer": 0.09090909090909091,
+      "exact_match": 0.6666666666666666,
+      "bleu": 78.59226809813748,
+      "chrf": 91.45897177832342,
+      "truncated": 0
+    }
+  },
+  "with_pua": {
+    "samples": 3,
+    "cer": 0.05154639175257732,
+    "wer": 0.09090909090909091,
+    "exact_match": 0.6666666666666666,
+    "bleu": 78.59226809813748,
+    "chrf": 91.45897177832342,
+    "truncated": 0
+  },
+  "without_pua": null,
+  "problems": []
+}

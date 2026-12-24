@@ -1,0 +1,76 @@
+{
+  "status": "COMPLETE",
+  "model": "erax-ai/EraX-Translator-V1.0",
+  "mode": "translation_only",
+  "reference_status": "DATASET_UNVERIFIED",
+  "sacrebleu_version": "2.6.0",
+  "expected_samples": 50,
+  "successful_samples": 50,
+  "success_rate": 1.0,
+  "overall": {
+    "samples": 50,
+    "cer": 0.038338658146964855,
+    "wer": 0.06571428571428571,
+    "exact_match": 0.64,
+    "bleu": 91.28804401384743,
+    "chrf": 95.5777783879871,
+    "truncated": 0
+  },
+  "by_group": {
+    "Luc Van Tien": {
+      "samples": 20,
+      "cer": 0.02476780185758514,
+      "wer": 0.06896551724137931,
+      "exact_match": 0.7,
+      "bleu": 85.12487344677449,
+      "chrf": 94.65760137729376,
+      "truncated": 0
+    },
+    "Tale of Kieu 1866": {
+      "samples": 10,
+      "cer": 0.027777777777777776,
+      "wer": 0.03076923076923077,
+      "exact_match": 0.8,
+      "bleu": 97.01685860715706,
+      "chrf": 98.32486473243866,
+      "truncated": 0
+    },
+    "Tale of Kieu 1871": {
+      "samples": 10,
+      "cer": 0.023255813953488372,
+      "wer": 0.028985507246376812,
+      "exact_match": 0.8,
+      "bleu": 98.41328938501252,
+      "chrf": 99.15266184352639,
+      "truncated": 0
+    },
+    "Tale of Kieu 1872": {
+      "samples": 10,
+      "cer": 0.08787878787878788,
+      "wer": 0.1267605633802817,
+      "exact_match": 0.2,
+      "bleu": 85.22904792066622,
+      "chrf": 91.77206572186685,
+      "truncated": 0
+    }
+  },
+  "with_pua": {
+    "samples": 19,
+    "cer": 0.05214723926380368,
+    "wer": 0.08333333333333333,
+    "exact_match": 0.5263157894736842,
+    "bleu": 89.69380692265725,
+    "chrf": 94.06694380913677,
+    "truncated": 0
+  },
+  "without_pua": {
+    "samples": 31,
+    "cer": 0.028477546549835708,
+    "wer": 0.05339805825242718,
+    "exact_match": 0.7096774193548387,
+    "bleu": 91.95835659341762,
+    "chrf": 96.66559906332868,
+    "truncated": 0
+  },
+  "problems": []
+}

@@ -1,0 +1,71 @@
+{
+  "status": "COMPLETE",
+  "model": "erax-ai/EraX-Translator-V1.0",
+  "mode": "translation_only",
+  "reference_status": [
+    "AI_DRAFT"
+  ],
+  "sacrebleu_version": "2.6.0",
+  "expected_samples": 18,
+  "successful_samples": 18,
+  "success_rate": 1.0,
+  "overall": {
+    "samples": 18,
+    "cer": 0.5448877805486284,
+    "wer": 0.76,
+    "exact_match": 0.0,
+    "bleu": 13.310058144295002,
+    "chrf": 32.52800370727581,
+    "truncated": 0
+  },
+  "by_group": {
+    "DVSKTT-1 Quyen thu": {
+      "samples": 1,
+      "cer": 0.543859649122807,
+      "wer": 0.6923076923076923,
+      "exact_match": 0.0,
+      "bleu": 16.94357181593088,
+      "chrf": 33.27551280827897,
+      "truncated": 0
+    },
+    "DVSKTT-2 Ngoai ky toan thu": {
+      "samples": 2,
+      "cer": 0.48026315789473684,
+      "wer": 0.696969696969697,
+      "exact_match": 0.0,
+      "bleu": 12.56805487824802,
+      "chrf": 37.75596535345229,
+      "truncated": 0
+    },
+    "DVSKTT-4 Ban ky thuc luc": {
+      "samples": 2,
+      "cer": 0.4411764705882353,
+      "wer": 0.6666666666666666,
+      "exact_match": 0.0,
+      "bleu": 26.41408523893227,
+      "chrf": 47.54417716853835,
+      "truncated": 0
+    },
+    "DVSKTT-5 Ban ky tuc bien": {
+      "samples": 2,
+      "cer": 0.44,
+      "wer": 0.5625,
+      "exact_match": 0.0,
+      "bleu": 16.882295545316385,
+      "chrf": 38.224637134183,
+      "truncated": 0
+    },
+    "Hoanh phi": {
+      "samples": 11,
+      "cer": 0.646551724137931,
+      "wer": 0.8831168831168831,
+      "exact_match": 0.0,
+      "bleu": 4.668102012784509,
+      "chrf": 20.375527112249646,
+      "truncated": 0
+    }
+  },
+  "with_pua": null,
+  "without_pua": null,
+  "problems": []
+}

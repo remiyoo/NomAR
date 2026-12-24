@@ -1,6 +1,6 @@
 # SUMMARY — nguồn duy nhất cho mọi con số dùng trong slide/báo cáo
 
-Cập nhật cuối: 14/12/2026 (phiên hoàn thiện). Commit nền: `07a09d1f` (đã push `origin/demo`); bằng chứng và kết quả T4–T9 ở `2d87858b`; Live AR ở `17f94525`; hiệu chỉnh cuối ở commit hoàn thiện (xem `docs/TASK_STATUS.md`). Nhánh `main` không thay đổi.
+Cập nhật cuối: 24/12/2026 (bổ sung EraX và benchmark mở rộng). Các tiêu chí M1–M7 dưới đây phản ánh mốc chốt Snapshot/Live AR ban đầu; kiểm thử và vệ sinh Git cuối cho phần mở rộng vẫn cần chạy lại. Commit chức năng dịch: `3849391d` (demo, đã push theo git log người dùng). Commit nền: `07a09d1f` (đã push `origin/demo`); bằng chứng và kết quả T4–T9 ở `2d87858b`; Live AR ở `17f94525`; hiệu chỉnh cuối ở commit hoàn thiện (xem `docs/TASK_STATUS.md`). Nhánh `main` không thay đổi.
 Mọi số bên dưới đều có file nguồn trong repo. **Số không có dòng trong file này thì không đưa vào slide/báo cáo.**
 
 Trạng thái: `VERIFIED` (chạy thật, có bằng chứng) · `UNVERIFIED` (nhãn chưa được xác nhận) · `HUMAN_VERIFIED_PASS` (xác nhận của người, không phải agent) · `MOCK` · `CPU_FALLBACK` · `NOT_RUN` · `BLOCKED`.
@@ -185,3 +185,161 @@ Với bộ phát hiện nhiễu ±3 px: live_full center err TB **0,95 px**, p95
 - Lần chạy lại sau khi sửa lỗi overlay (`eval_tracking_2026-12-14T1237`) cho kết quả trùng khớp lần chạy gốc (`…T1219`).
 
 Ý nghĩa: bù trễ là phần đóng góp lớn nhất (≈ 11,9 px → 0,04 px trong điều kiện lý tưởng). Các con số này chỉ đúng với chuyển động đã mô phỏng; chưa đo trên camera cầm tay thật (xem R3 và `docs/LIVE_AR_GATE.md`).
+
+## 8. Mở rộng benchmark trên NomNaOCR Validation
+
+### 8.1. Dữ liệu và môi trường
+
+- Nguồn: data/NomNaOCR/Pages/PaddleOCR-Validate.txt.
+- 594 trang thuộc 9 nhóm dữ liệu.
+- 7.903 annotation, trong đó 135 vùng bị bỏ qua (###).
+- 7.768 vùng chữ hợp lệ.
+- 90.482 ký tự ground truth.
+- Không phát hiện ảnh lỗi hoặc trùng nội dung byte với tập train và test cũ.
+- Trạng thái nhãn: UNVERIFIED.
+- GPU: NVIDIA Tesla T4.
+- PaddlePaddle 3.3.1, PaddleOCR 3.8.0.
+- Detection: PP-OCRv5_server_det.
+- Recognition: PP-OCRv5_server_rec.
+
+Cả ba thực nghiệm đều hoàn thành trên GPU, không có lỗi thực thi
+và sử dụng cùng một manifest.
+
+### 8.2. Kết quả Detection
+
+Nguồn: results/detection_full/summary.json.
+
+| Chỉ số | Kết quả |
+|---|---:|
+| Số ảnh | 594 |
+| Ground truth boxes hợp lệ | 7768 |
+| Predicted boxes được tính | 7271 |
+| True Positive | 5380 |
+| False Positive | 1891 |
+| False Negative | 2388 |
+| Precision | 73,99% |
+| Recall | 69,26% |
+| F1-score | 71,55% |
+| Mean IoU (cặp ghép) | 0,7755 |
+
+Detection sử dụng đầu ra dt_polys, ngưỡng IoU >= 0,5
+và ghép cặp một-một trên hình chữ nhật bao.
+
+### 8.3. Kết quả Recognition
+
+Nguồn: results/recognition_full/summary.json.
+
+| Chỉ số | Kết quả |
+|---|---:|
+| Số vùng chữ | 7768 |
+| Số ký tự GT | 90482 |
+| Edit Distance | 26756 |
+| CER raw | 29,57% |
+| Exact Match | 7,34% |
+
+Recognition được thực hiện trên các vùng chữ cắt theo ground truth.
+
+### 8.4. Kết quả End-to-end OCR
+
+Nguồn: results/e2e_full/summary.json.
+
+| Chỉ số | Kết quả |
+|---|---:|
+| Số ảnh | 594 |
+| Số ký tự GT | 90482 |
+| Edit Distance | 35305 |
+| CER raw | 39,02% |
+| CER NFKC + bỏ khoảng trắng | 39,02% |
+| CER nfkc_ws_han | 38,36% |
+| CER nfkc_ws_han_s2t | 36,09% |
+| CER giữ toàn bộ prediction | 39,30% |
+| CER trên 566 ảnh không có vùng bỏ qua | 38,73% |
+
+CER raw chính sử dụng quy tắc loại trừ prediction chỉ khớp
+vùng annotation ###.
+
+### 8.5. Kết quả theo nhóm
+
+| Nhóm | Detection F1 | Recognition CER | End-to-end CER |
+|---|---:|---:|---:|
+| DVSKTT-1 | 61,83% | 23,07% | 40,09% |
+| DVSKTT-2 | 68,12% | 29,42% | 41,09% |
+| DVSKTT-3 | 86,36% | 22,76% | 26,94% |
+| DVSKTT-4 | 84,65% | 25,11% | 29,50% |
+| DVSKTT-5 | 81,91% | 23,47% | 28,50% |
+| Lục Vân Tiên | 51,75% | 50,78% | 82,95% |
+| Truyện Kiều 1866 | 52,11% | 51,13% | 80,65% |
+| Truyện Kiều 1871 | 68,38% | 56,44% | 79,95% |
+| Truyện Kiều 1872 | 1,05% | 60,87% | 95,00% |
+| Tổng (micro) | 71,55% | 29,57% | 39,02% |
+
+### 8.6. Nhận xét
+
+- Tập dữ liệu mở rộng có quy mô và độ đa dạng lớn hơn
+  tập đánh giá trước đây.
+- Recognition đạt kết quả tốt hơn trên các nhóm
+  Đại Việt sử ký toàn thư so với các tác phẩm chữ Nôm.
+- Truyện Kiều 1872 có kết quả Detection rất thấp.
+- CER End-to-end cao hơn CER Recognition độc lập
+  9,45 điểm phần trăm.
+- Không so sánh trực tiếp với baseline cũ để kết luận
+  mô hình cải thiện hoặc suy giảm do khác dữ liệu
+  và phương pháp đánh giá.
+
+## 9. EraX — cấu hình và xác minh Dual GPU
+
+- Kaggle, 2 × Tesla T4: PaddleOCR dùng GPU vật lý 0, EraX dùng GPU vật lý 1. Hai process độc lập, lần lượt cổng 8000 và 8001. Do CUDA_VISIBLE_DEVICES, EraX báo cuda:0 trong process riêng.
+- PP-OCRv5_server_det + PP-OCRv5_server_rec; Paddle 3.3.1, PaddleOCR 3.8.0.
+- erax-ai/EraX-Translator-V1.0, revision f28cb898746c9396a11497f8008312309ae7dc85; BF16, attention eager, PyTorch 2.11.0+cu130, Transformers 4.57.3; max_input_tokens 1024, max_new_tokens 128.
+- Smoke Dual GPU: PASS (git 41d57fb3, bằng chứng nomar_dual_evidence.zip: dual_status.json, gpu_processes.json, nvidia_smi_dual.txt, translation_info.json). Tại ảnh chụp nvidia-smi: GPU 0 dùng 413 MiB, GPU 1 dùng 8377 MiB; đây là quan sát tại một thời điểm, không phải VRAM đỉnh. OCR qua proxy và dịch qua tunnel được người dùng xác nhận HTTP 200 sau commit 5ec4ac37.
+- Snapshot (dịch theo nút) và Live AR (dịch bất đồng bộ, ổn định qua 2 kết quả OCR hợp lệ, cache tối đa 100 mục trong phiên Live AR): người dùng xác nhận đã kiểm tra. Chưa có đo định lượng hiệu năng Live AR sau tích hợp EraX. Launcher Dual GPU cập nhật là bản đề xuất cần chạy lại xác nhận.
+
+## 10. Độ trễ EraX (translation-only)
+
+Nguồn: results/translation_latency/summary.json và predictions.jsonl. 4 câu ngắn, 20 lượt đo/câu, 3 warm-up/câu loại khỏi thống kê; 80/80 HTTP thành công, không truncation. Đo qua proxy loopback trên Kaggle, không qua Cloudflare. p50/p95 dùng numpy.percentile (nội suy mặc định), đơn vị ms.
+
+| Ký tự đầu vào | Inference p50 | Inference p95 | Request p50 | Request p95 | Token/s TB |
+|---:|---:|---:|---:|---:|---:|
+| 4 | 703,94 | 741,38 | 709,74 | 747,29 | 8,44 |
+| 6 | 834,36 | 848,51 | 840,12 | 854,56 | 9,57 |
+| 12 | 1166,99 | 1192,63 | 1172,58 | 1198,61 | 11,10 |
+| 14 | 1652,57 | 1699,55 | 1658,28 | 1705,34 | 12,06 |
+
+Không phải độ trễ Live AR hoặc độ trễ OCR + dịch; không suy rộng ra văn bản dài.
+
+## 11. Chất lượng EraX trên nguyên văn (translation-only)
+
+Nguồn: results/translation_nom_full/summary.json, results/translation_han_full/summary.json và predictions.jsonl tương ứng. SacreBLEU 2.6.0. CER/WER micro sau NFC + strip, giữ dấu câu, hoa/thường; BLEU/chrF cấp corpus (0–100). Không gộp nhiệm vụ phiên đọc Nôm và dịch nghĩa Hán.
+
+| Nhóm | Mẫu | CER | WER | Exact Match | BLEU | chrF |
+|---|---:|---:|---:|---:|---:|---:|
+| Nôm → Quốc ngữ | 50 | 3,83% | 6,57% | 64% | 91,29 | 95,58 |
+| Lục Vân Tiên | 20 | 2,48% | 6,90% | 70% | 85,12 | 94,66 |
+| Truyện Kiều 1866 | 10 | 2,78% | 3,08% | 80% | 97,02 | 98,32 |
+| Truyện Kiều 1871 | 10 | 2,33% | 2,90% | 80% | 98,41 | 99,15 |
+| Truyện Kiều 1872 | 10 | 8,79% | 12,68% | 20% | 85,23 | 91,77 |
+| Nôm có PUA | 19 | 5,21% | 8,33% | 52,63% | 89,69 | 94,07 |
+| Nôm không PUA | 31 | 2,85% | 5,34% | 70,97% | 91,96 | 96,67 |
+| Hán → tiếng Việt | 18 | 54,49% | 76,00% | 0% | 13,31 | 32,53 |
+| Hoành phi (tập con Hán) | 11 | 64,66% | 88,31% | 0% | 4,67 | 20,38 |
+
+- Nôm: 50 mẫu từ NomNaOCR validation (20 Lục Vân Tiên, 10 mỗi dị bản Kiều), seed 42; ghép nguyên văn theo trang với automa.json, loại các trường hợp mơ hồ và trùng nội dung trong tập chọn. Nhãn DATASET_UNVERIFIED; 5 mẫu có số thứ tự câu ở tham chiếu, giữ nguyên trong bảng chính. Không biết dữ liệu tiền huấn luyện của EraX.
+- Hán: 23 bản dịch tham chiếu do AI hỗ trợ, 5 NEEDS_CONTEXT không đưa vào đánh giá; 18 AI_DRAFT (11 hoành phi, 7 câu DVSKTT), chưa kiểm định chuyên gia. Đây là đánh giá thăm dò; chỉ số tương đồng thấp không đồng nghĩa tất cả bản dịch sai nghĩa. EraX thường phiên âm Hán–Việt thay vì dịch nghĩa.
+- 50/50 và 18/18 yêu cầu thành công, không truncation. Thành công API không phải độ chính xác.
+
+## 12. End-to-end PaddleOCR → EraX
+
+Nguồn: results/translation_e2e_nom/summary.json, results/translation_e2e_han/summary.json và predictions.jsonl tương ứng. 61/61 mẫu xử lý thành công, không OCR rỗng, không truncation, không lỗi API. GPU OCR Tesla T4, PP-OCRv5. Nôm: crop hình chữ nhật từ GT, viền trắng 8 px, cạnh dài tối đa 1280, giữ hướng ảnh; hoành phi: ảnh hoàn chỉnh (cạnh dài tối đa 1280). Cả hai gửi OCR theo hướng phải sang trái. So sánh với translation-only đúng cùng ID và tham chiếu.
+
+| Tập (số mẫu) | Cấu hình | CER tiếng Việt | WER | Exact Match | BLEU | chrF |
+|---|---|---:|---:|---:|---:|---:|
+| Nôm (50) | Translation-only | 3,83% | 6,57% | 64% | 91,29 | 95,58 |
+| Nôm (50) | OCR → EraX | 55,78% | 75,43% | 2% | 12,66 | 30,07 |
+| Hoành phi (11) | Translation-only | 64,66% | 88,31% | 0% | 4,67 | 20,38 |
+| Hoành phi (11) | OCR → EraX | 73,85% | 96,10% | 0% | 2,54 | 12,95 |
+
+CER riêng của OCR trên nguyên văn: Nôm 59,54%, hoành phi 39,53% (raw, không chuẩn hóa giản/phồn). Không so trực tiếp với benchmark OCR toàn trang/13 ảnh hoành phi cũ vì phạm vi, tiền xử lý và tập mẫu khác. Không chạy 7 câu DVSKTT còn lại vì chưa căn chỉnh vùng ảnh. Lỗi OCR lan truyền xuống EraX; dịch nghĩa Hán còn có hạn chế riêng ngay cả trên nguyên văn đúng. Kết quả chữ Nôm ở cấp vùng chữ, không phải toàn trang hay camera video.
+
+## 13. Trạng thái mở rộng
+
+Benchmark OCR mở rộng và benchmark EraX đã có kết quả COMPLETE. Kiểm thử chức năng dịch được người dùng xác nhận; chưa có log kiểm thử cuối sau khi bổ sung các script đánh giá/tài liệu. Giữ riêng kết quả synthetic tracking cũ; không tuyên bố đã hoàn tất nghiên cứu T5 video thật. Cần chạy lại launcher mới, kiểm thử cuối, rà secret/tunnel và commit/push trước khi đóng nhánh demo.

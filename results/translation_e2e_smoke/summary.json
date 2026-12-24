@@ -1,0 +1,34 @@
+{
+  "status": "SMOKE",
+  "mode": "ocr_to_translation",
+  "translation_model": "erax-ai/EraX-Translator-V1.0",
+  "ocr_models": {
+    "detection": "PP-OCRv5_server_det",
+    "recognition": "PP-OCRv5_server_rec"
+  },
+  "device": "gpu:0",
+  "gpu": "Tesla T4",
+  "expected_samples": 3,
+  "successful_samples": 3,
+  "empty_ocr": 0,
+  "ocr_cer": 0.6363636363636364,
+  "translation_only": {
+    "samples": 3,
+    "cer": 0.05154639175257732,
+    "wer": 0.09090909090909091,
+    "exact_match": 0.6666666666666666,
+    "bleu": 78.59226809813748,
+    "chrf": 91.45897177832342,
+    "truncated": 0
+  },
+  "end_to_end": {
+    "samples": 3,
+    "cer": 0.5567010309278351,
+    "wer": 0.7727272727272727,
+    "exact_match": 0.0,
+    "bleu": 8.148717040581685,
+    "chrf": 26.56850154676242,
+    "truncated": 0
+  },
+  "problems": []
+}

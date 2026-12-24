@@ -1,0 +1,88 @@
+{
+  "status": "COMPLETE",
+  "model": "PP-OCRv5_server_rec",
+  "device": "gpu:0",
+  "paddle_version": "3.3.1",
+  "paddleocr_version": "3.8.0",
+  "gpu_process_memory_mib": 2384,
+  "label_status": "UNVERIFIED",
+  "manifest_sha256": "43513dbad8ca1ee9416f1313a06652eb96bdfd38067c63a994c88b93a8170233",
+  "seed": 42,
+  "pages": 594,
+  "expected_regions": 7768,
+  "crop_source": "ground_truth",
+  "rotation": "90 CCW if height/width >= 1.5",
+  "overall": {
+    "regions": 7768,
+    "characters": 90482,
+    "edit_distance": 26756,
+    "cer_raw": 0.2957052231383038,
+    "exact_match": 0.07337796086508754
+  },
+  "by_group": {
+    "DVSKTT-1 Quyen thu": {
+      "regions": 211,
+      "characters": 1721,
+      "edit_distance": 397,
+      "cer_raw": 0.23067983730389308,
+      "exact_match": 0.27488151658767773
+    },
+    "DVSKTT-2 Ngoai ky toan thu": {
+      "regions": 560,
+      "characters": 5554,
+      "edit_distance": 1634,
+      "cer_raw": 0.29420237666546634,
+      "exact_match": 0.17142857142857143
+    },
+    "DVSKTT-3 Ban ky toan thu": {
+      "regions": 1990,
+      "characters": 29729,
+      "edit_distance": 6767,
+      "cer_raw": 0.2276228598338323,
+      "exact_match": 0.07839195979899498
+    },
+    "DVSKTT-4 Ban ky thuc luc": {
+      "regions": 1739,
+      "characters": 24328,
+      "edit_distance": 6108,
+      "cer_raw": 0.2510687273923052,
+      "exact_match": 0.07418056354226567
+    },
+    "DVSKTT-5 Ban ky tuc bien": {
+      "regions": 1037,
+      "characters": 13534,
+      "edit_distance": 3176,
+      "cer_raw": 0.23466824294369734,
+      "exact_match": 0.10414657666345227
+    },
+    "Luc Van Tien": {
+      "regions": 419,
+      "characters": 2932,
+      "edit_distance": 1489,
+      "cer_raw": 0.5078444747612552,
+      "exact_match": 0.00954653937947494
+    },
+    "Tale of Kieu 1866": {
+      "regions": 480,
+      "characters": 3360,
+      "edit_distance": 1718,
+      "cer_raw": 0.5113095238095238,
+      "exact_match": 0.020833333333333332
+    },
+    "Tale of Kieu 1871": {
+      "regions": 672,
+      "characters": 4704,
+      "edit_distance": 2655,
+      "cer_raw": 0.5644132653061225,
+      "exact_match": 0.011904761904761904
+    },
+    "Tale of Kieu 1872": {
+      "regions": 660,
+      "characters": 4620,
+      "edit_distance": 2812,
+      "cer_raw": 0.6086580086580087,
+      "exact_match": 0.0015151515151515152
+    }
+  },
+  "problems": []
+}

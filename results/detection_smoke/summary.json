@@ -1,0 +1,135 @@
+{
+  "timestamp_utc": "2026-12-22T19:49:08.976816+00:00",
+  "status": "SMOKE",
+  "manifest_sha256": "43513dbad8ca1ee9416f1313a06652eb96bdfd38067c63a994c88b93a8170233",
+  "label_status": "UNVERIFIED",
+  "prediction_source": "dt_polys",
+  "iou_type": "bounding_rectangle",
+  "iou_threshold": 0.5,
+  "seed": 42,
+  "dataset_images": 594,
+  "requested_images": 20,
+  "info": {
+    "backend": "paddle",
+    "mock": false,
+    "requested_device": "gpu:0",
+    "actual_device": "gpu:0",
+    "device_label": "GPU",
+    "device_evidence": {
+      "paddle_default_device": "gpu:0",
+      "compiled_with_cuda": true,
+      "nvidia_smi_own_process_mib": 392,
+      "gpu_used_mib_before_init": 3,
+      "gpu_used_mib_after_inference": 395,
+      "gpu_used_delta_mib": 392,
+      "actual_device": "gpu:0"
+    },
+    "gpu_name": "Tesla T4",
+    "nvidia_driver": "580.178.04",
+    "cuda_runtime": "13.0",
+    "cudnn": "9.13.0",
+    "paddle_compiled_with_cuda": true,
+    "paddle_version": "3.3.1",
+    "paddleocr_version": "3.8.0",
+    "python_version": "3.13.16",
+    "models": {
+      "detection": "PP-OCRv5_server_det",
+      "recognition": "PP-OCRv5_server_rec"
+    },
+    "options": {
+      "text_detection_model_name": "PP-OCRv5_server_det",
+      "text_recognition_model_name": "PP-OCRv5_server_rec",
+      "use_doc_orientation_classify": false,
+      "use_doc_unwarping": false,
+      "use_textline_orientation": false
+    },
+    "enable_mkldnn": null,
+    "init_ms": 3241,
+    "first_inference_ms": 678
+  },
+  "overall": {
+    "images": 20,
+    "tp": 156,
+    "pred_boxes": 268,
+    "gt_boxes": 284,
+    "precision": 0.582089552238806,
+    "recall": 0.5492957746478874,
+    "f1": 0.5652173913043479,
+    "mean_iou_matched": 0.7681078613944238
+  },
+  "ignored_gt": 11,
+  "ignored_pred": 5,
+  "by_group": {
+    "DVSKTT-1 Quyen thu": {
+      "images": 2,
+      "tp": 13,
+      "pred_boxes": 21,
+      "gt_boxes": 21,
+      "precision": 0.6190476190476191,
+      "recall": 0.6190476190476191,
+      "f1": 0.6190476190476191,
+      "mean_iou_matched": 0.7412733875250201
+    },
+    "DVSKTT-2 Ngoai ky toan thu": {
+      "images": 1,
+      "tp": 1,
+      "pred_boxes": 10,
+      "gt_boxes": 2,
+      "precision": 0.1,
+      "recall": 0.5,
+      "f1": 0.16666666666666669,
+      "mean_iou_matched": 0.6719790415893462
+    },
+    "DVSKTT-3 Ban ky toan thu": {
+      "images": 6,
+      "tp": 55,
+      "pred_boxes": 67,
+      "gt_boxes": 59,
+      "precision": 0.8208955223880597,
+      "recall": 0.9322033898305084,
+      "f1": 0.873015873015873,
+      "mean_iou_matched": 0.7958862285760412
+    },
+    "DVSKTT-4 Ban ky thuc luc": {
+      "images": 2,
+      "tp": 19,
+      "pred_boxes": 29,
+      "gt_boxes": 33,
+      "precision": 0.6551724137931034,
+      "recall": 0.5757575757575758,
+      "f1": 0.6129032258064515,
+      "mean_iou_matched": 0.7388705993592934
+    },
+    "DVSKTT-5 Ban ky tuc bien": {
+      "images": 3,
+      "tp": 29,
+      "pred_boxes": 35,
+      "gt_boxes": 33,
+      "precision": 0.8285714285714286,
+      "recall": 0.8787878787878788,
+      "f1": 0.8529411764705883,
+      "mean_iou_matched": 0.834480436297152
+    },
+    "Tale of Kieu 1866": {
+      "images": 4,
+      "tp": 39,
+      "pred_boxes": 76,
+      "gt_boxes": 96,
+      "precision": 0.5131578947368421,
+      "recall": 0.40625,
+      "f1": 0.4534883720930233,
+      "mean_iou_matched": 0.7052327355381863
+    },
+    "Tale of Kieu 1872": {
+      "images": 2,
+      "tp": 0,
+      "pred_boxes": 30,
+      "gt_boxes": 40,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "mean_iou_matched": 0.0
+    }
+  },
+  "problems": []
+}

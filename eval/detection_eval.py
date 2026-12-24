@@ -35,7 +35,7 @@ def iou(a, b):
     return inter / union if union > 0 else 0.0
 
 
-def match(preds, gts, thr):
+def match(preds, gts, thr, *, return_used=False):
     pairs = sorted(((iou(p, g), i, j) for i, p in enumerate(preds) for j, g in enumerate(gts)), reverse=True)
     used_p, used_g, hits = set(), set(), []
     for v, i, j in pairs:
@@ -46,8 +46,47 @@ def match(preds, gts, thr):
         used_p.add(i)
         used_g.add(j)
         hits.append(v)
-    return hits
+    return (hits, used_p) if return_used else hits
 
+def score_page(page, polygons, thr=0.5):
+    """Đánh giá Detection trên một trang NomNaOCR."""
+
+    gt, ignore = [], []
+
+    for a in page["annotations"]:
+
+        if not a["valid_geometry"]:
+            raise ValueError(page["image"])
+
+        target = ignore if a["ignored"] else gt
+        target.append(rect(a["points"]))
+
+    preds = [rect(poly) for poly in polygons]
+
+    hits, used = match(
+        preds,
+        gt,
+        thr,
+        return_used=True
+    )
+
+    skipped = sum(
+        i not in used
+        and not any(iou(p, g) >= thr for g in gt)
+        and any(iou(p, g) >= thr for g in ignore)
+        for i, p in enumerate(preds)
+    )
+
+    return {
+        "image": page["image"],
+        "condition": page["group"],
+        "gt": len(gt),
+        "pred": len(preds) - skipped,
+        "tp": len(hits),
+        "iou_matched": hits,
+        "ignored_gt": len(ignore),
+        "ignored_pred": skipped,
+    }
 
 def load_label_boxes(label_txt):
     """Trả dict stem -> danh sách hình chữ nhật (bỏ khung difficult? KHÔNG: giữ tất cả, như CER)."""

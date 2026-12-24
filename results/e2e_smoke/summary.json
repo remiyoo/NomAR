@@ -1,0 +1,399 @@
+{
+  "status": "SMOKE",
+  "label_status": "UNVERIFIED",
+  "manifest_sha256": "43513dbad8ca1ee9416f1313a06652eb96bdfd38067c63a994c88b93a8170233",
+  "seed": 42,
+  "requested_images": 20,
+  "info": {
+    "backend": "paddle",
+    "mock": false,
+    "requested_device": "gpu:0",
+    "actual_device": "gpu:0",
+    "device_label": "GPU",
+    "device_evidence": {
+      "paddle_default_device": "gpu:0",
+      "compiled_with_cuda": true,
+      "nvidia_smi_own_process_mib": 392,
+      "gpu_used_mib_before_init": 3,
+      "gpu_used_mib_after_inference": 395,
+      "gpu_used_delta_mib": 392,
+      "actual_device": "gpu:0"
+    },
+    "gpu_name": "Tesla T4",
+    "nvidia_driver": "580.178.04",
+    "cuda_runtime": "13.0",
+    "cudnn": "9.13.0",
+    "paddle_compiled_with_cuda": true,
+    "paddle_version": "3.3.1",
+    "paddleocr_version": "3.8.0",
+    "python_version": "3.13.16",
+    "models": {
+      "detection": "PP-OCRv5_server_det",
+      "recognition": "PP-OCRv5_server_rec"
+    },
+    "options": {
+      "text_detection_model_name": "PP-OCRv5_server_det",
+      "text_recognition_model_name": "PP-OCRv5_server_rec",
+      "use_doc_orientation_classify": false,
+      "use_doc_unwarping": false,
+      "use_textline_orientation": false
+    },
+    "enable_mkldnn": null,
+    "init_ms": 3293,
+    "first_inference_ms": 678
+  },
+  "overall": {
+    "images": 20,
+    "before_reversal_raw": {
+      "n": 20,
+      "edits": 1396,
+      "ref_chars": 2856,
+      "cer": 0.4887955182072829
+    },
+    "nfkc_ws": {
+      "n": 20,
+      "edits": 1394,
+      "ref_chars": 2856,
+      "cer": 0.4880952380952381
+    },
+    "nfkc_ws_han": {
+      "n": 20,
+      "edits": 1340,
+      "ref_chars": 2800,
+      "cer": 0.4785714285714286
+    },
+    "nfkc_ws_han_s2t": {
+      "n": 20,
+      "edits": 1285,
+      "ref_chars": 2800,
+      "cer": 0.4589285714285714
+    },
+    "raw": {
+      "n": 20,
+      "edits": 1394,
+      "ref_chars": 2856,
+      "cer": 0.4880952380952381
+    },
+    "raw_all_predictions": {
+      "n": 20,
+      "edits": 1417,
+      "ref_chars": 2856,
+      "cer": 0.4961484593837535
+    }
+  },
+  "without_ignored_regions": {
+    "images": 18,
+    "before_reversal_raw": {
+      "n": 18,
+      "edits": 1330,
+      "ref_chars": 2667,
+      "cer": 0.49868766404199477
+    },
+    "nfkc_ws": {
+      "n": 18,
+      "edits": 1328,
+      "ref_chars": 2667,
+      "cer": 0.4979377577802775
+    },
+    "nfkc_ws_han": {
+      "n": 18,
+      "edits": 1275,
+      "ref_chars": 2612,
+      "cer": 0.48813169984686067
+    },
+    "nfkc_ws_han_s2t": {
+      "n": 18,
+      "edits": 1221,
+      "ref_chars": 2612,
+      "cer": 0.46745788667687593
+    },
+    "raw": {
+      "n": 18,
+      "edits": 1328,
+      "ref_chars": 2667,
+      "cer": 0.4979377577802775
+    },
+    "raw_all_predictions": {
+      "n": 18,
+      "edits": 1328,
+      "ref_chars": 2667,
+      "cer": 0.4979377577802775
+    }
+  },
+  "by_group": {
+    "DVSKTT-1 Quyen thu": {
+      "images": 2,
+      "before_reversal_raw": {
+        "n": 2,
+        "edits": 71,
+        "ref_chars": 198,
+        "cer": 0.35858585858585856
+      },
+      "nfkc_ws": {
+        "n": 2,
+        "edits": 71,
+        "ref_chars": 198,
+        "cer": 0.35858585858585856
+      },
+      "nfkc_ws_han": {
+        "n": 2,
+        "edits": 69,
+        "ref_chars": 197,
+        "cer": 0.350253807106599
+      },
+      "nfkc_ws_han_s2t": {
+        "n": 2,
+        "edits": 64,
+        "ref_chars": 197,
+        "cer": 0.3248730964467005
+      },
+      "raw": {
+        "n": 2,
+        "edits": 71,
+        "ref_chars": 198,
+        "cer": 0.35858585858585856
+      },
+      "raw_all_predictions": {
+        "n": 2,
+        "edits": 94,
+        "ref_chars": 198,
+        "cer": 0.47474747474747475
+      }
+    },
+    "DVSKTT-2 Ngoai ky toan thu": {
+      "images": 1,
+      "before_reversal_raw": {
+        "n": 1,
+        "edits": 28,
+        "ref_chars": 17,
+        "cer": 1.6470588235294117
+      },
+      "nfkc_ws": {
+        "n": 1,
+        "edits": 28,
+        "ref_chars": 17,
+        "cer": 1.6470588235294117
+      },
+      "nfkc_ws_han": {
+        "n": 1,
+        "edits": 28,
+        "ref_chars": 17,
+        "cer": 1.6470588235294117
+      },
+      "nfkc_ws_han_s2t": {
+        "n": 1,
+        "edits": 28,
+        "ref_chars": 17,
+        "cer": 1.6470588235294117
+      },
+      "raw": {
+        "n": 1,
+        "edits": 28,
+        "ref_chars": 17,
+        "cer": 1.6470588235294117
+      },
+      "raw_all_predictions": {
+        "n": 1,
+        "edits": 28,
+        "ref_chars": 17,
+        "cer": 1.6470588235294117
+      }
+    },
+    "DVSKTT-3 Ban ky toan thu": {
+      "images": 6,
+      "before_reversal_raw": {
+        "n": 6,
+        "edits": 222,
+        "ref_chars": 923,
+        "cer": 0.24052004333694474
+      },
+      "nfkc_ws": {
+        "n": 6,
+        "edits": 222,
+        "ref_chars": 923,
+        "cer": 0.24052004333694474
+      },
+      "nfkc_ws_han": {
+        "n": 6,
+        "edits": 217,
+        "ref_chars": 921,
+        "cer": 0.23561346362649294
+      },
+      "nfkc_ws_han_s2t": {
+        "n": 6,
+        "edits": 193,
+        "ref_chars": 921,
+        "cer": 0.20955483170466885
+      },
+      "raw": {
+        "n": 6,
+        "edits": 222,
+        "ref_chars": 923,
+        "cer": 0.24052004333694474
+      },
+      "raw_all_predictions": {
+        "n": 6,
+        "edits": 222,
+        "ref_chars": 923,
+        "cer": 0.24052004333694474
+      }
+    },
+    "DVSKTT-4 Ban ky thuc luc": {
+      "images": 2,
+      "before_reversal_raw": {
+        "n": 2,
+        "edits": 116,
+        "ref_chars": 314,
+        "cer": 0.36942675159235666
+      },
+      "nfkc_ws": {
+        "n": 2,
+        "edits": 116,
+        "ref_chars": 314,
+        "cer": 0.36942675159235666
+      },
+      "nfkc_ws_han": {
+        "n": 2,
+        "edits": 114,
+        "ref_chars": 312,
+        "cer": 0.36538461538461536
+      },
+      "nfkc_ws_han_s2t": {
+        "n": 2,
+        "edits": 105,
+        "ref_chars": 312,
+        "cer": 0.33653846153846156
+      },
+      "raw": {
+        "n": 2,
+        "edits": 116,
+        "ref_chars": 314,
+        "cer": 0.36942675159235666
+      },
+      "raw_all_predictions": {
+        "n": 2,
+        "edits": 116,
+        "ref_chars": 314,
+        "cer": 0.36942675159235666
+      }
+    },
+    "DVSKTT-5 Ban ky tuc bien": {
+      "images": 3,
+      "before_reversal_raw": {
+        "n": 3,
+        "edits": 133,
+        "ref_chars": 452,
+        "cer": 0.2942477876106195
+      },
+      "nfkc_ws": {
+        "n": 3,
+        "edits": 133,
+        "ref_chars": 452,
+        "cer": 0.2942477876106195
+      },
+      "nfkc_ws_han": {
+        "n": 3,
+        "edits": 133,
+        "ref_chars": 449,
+        "cer": 0.2962138084632517
+      },
+      "nfkc_ws_han_s2t": {
+        "n": 3,
+        "edits": 120,
+        "ref_chars": 449,
+        "cer": 0.267260579064588
+      },
+      "raw": {
+        "n": 3,
+        "edits": 133,
+        "ref_chars": 452,
+        "cer": 0.2942477876106195
+      },
+      "raw_all_predictions": {
+        "n": 3,
+        "edits": 133,
+        "ref_chars": 452,
+        "cer": 0.2942477876106195
+      }
+    },
+    "Tale of Kieu 1866": {
+      "images": 4,
+      "before_reversal_raw": {
+        "n": 4,
+        "edits": 556,
+        "ref_chars": 672,
+        "cer": 0.8273809523809523
+      },
+      "nfkc_ws": {
+        "n": 4,
+        "edits": 554,
+        "ref_chars": 672,
+        "cer": 0.8244047619047619
+      },
+      "nfkc_ws_han": {
+        "n": 4,
+        "edits": 525,
+        "ref_chars": 639,
+        "cer": 0.8215962441314554
+      },
+      "nfkc_ws_han_s2t": {
+        "n": 4,
+        "edits": 523,
+        "ref_chars": 639,
+        "cer": 0.8184663536776213
+      },
+      "raw": {
+        "n": 4,
+        "edits": 554,
+        "ref_chars": 672,
+        "cer": 0.8244047619047619
+      },
+      "raw_all_predictions": {
+        "n": 4,
+        "edits": 554,
+        "ref_chars": 672,
+        "cer": 0.8244047619047619
+      }
+    },
+    "Tale of Kieu 1872": {
+      "images": 2,
+      "before_reversal_raw": {
+        "n": 2,
+        "edits": 270,
+        "ref_chars": 280,
+        "cer": 0.9642857142857143
+      },
+      "nfkc_ws": {
+        "n": 2,
+        "edits": 270,
+        "ref_chars": 280,
+        "cer": 0.9642857142857143
+      },
+      "nfkc_ws_han": {
+        "n": 2,
+        "edits": 254,
+        "ref_chars": 265,
+        "cer": 0.9584905660377359
+      },
+      "nfkc_ws_han_s2t": {
+        "n": 2,
+        "edits": 252,
+        "ref_chars": 265,
+        "cer": 0.9509433962264151
+      },
+      "raw": {
+        "n": 2,
+        "edits": 270,
+        "ref_chars": 280,
+        "cer": 0.9642857142857143
+      },
+      "raw_all_predictions": {
+        "n": 2,
+        "edits": 270,
+        "ref_chars": 280,
+        "cer": 0.9642857142857143
+      }
+    }
+  },
+  "problems": []
+}
